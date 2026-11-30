@@ -3,6 +3,7 @@ import { asyncHandler, AppError } from "../middleware/errorMiddleware";
 import { User }       from "../models/User";
 import { Student }    from "../models/Student";
 import { Company }    from "../models/Company";
+import { Admin }      from "../models/Admin";
 import { sendSuccess } from "../utils/apiResponse";
 import { createAuditLog } from "../services/auditLogService";
 
@@ -13,29 +14,62 @@ export const getAdminDashboard = asyncHandler(async (_req: Request, res: Respons
 });
 
 export const getAdminById = asyncHandler(async (req: Request, res: Response) => {
+  const adminProfile = await Admin.findOne({
+    $or: [{ _id: req.params.id }, { userId: req.params.id }],
+  }).lean();
+  if (adminProfile) {
+    sendSuccess(res, adminProfile);
+    return;
+  }
   const admin = await User.findOne({ _id: req.params.id, role: "admin" }).lean();
   if (!admin) throw new AppError("Admin not found", 404, "NOT_FOUND");
   sendSuccess(res, admin);
 });
 
 export const listAdmins = asyncHandler(async (_req: Request, res: Response) => {
+  const adminProfiles = await Admin.find().lean();
+  if (adminProfiles.length > 0) {
+    sendSuccess(res, adminProfiles);
+    return;
+  }
   const admins = await User.find({ role: "admin" }).lean();
   sendSuccess(res, admins);
 });
 
 export const createAdmin = asyncHandler(async (req: Request, res: Response) => {
   const { hashPassword } = await import("../utils/password");
-  const { name, email, password, phone } = req.body;
-  const existing = await User.findOne({ email });
+  const { name, email, password, phone, department, designation, accessLevel } = req.body;
+  const emailLower = String(email).toLowerCase().trim();
+  const existing = await User.findOne({ email: emailLower });
   if (existing) throw new AppError("Email already registered", 409, "DUPLICATE");
   const hashed = await hashPassword(password);
-  const admin  = await User.create({ name, email, password: hashed, role: "admin", phone, isEmailVerified: true });
+  const adminUser = await User.create({
+    name,
+    email: emailLower,
+    password: hashed,
+    role: "admin",
+    phone,
+    isEmailVerified: true,
+  });
+  const adminProfile = await Admin.create({
+    userId: adminUser._id,
+    fullName: name,
+    email: emailLower,
+    phone,
+    department: department || "PM Internship Operations",
+    designation: designation || "Platform Administrator",
+    accessLevel: accessLevel || "platform_admin",
+  });
   await createAuditLog({
     actorId: req.user!.userId, actorName: req.user!.name, actorRole: "admin",
     action: "CREATE", entity: "Admin", entityLabel: name,
-    description: `Admin account created for ${email}`,
+    description: `Admin account created for ${emailLower}`,
   });
-  sendSuccess(res, { id: admin._id, name: admin.name, email: admin.email }, "Admin created");
+  sendSuccess(
+    res,
+    { id: adminUser._id, adminId: adminProfile._id, name: adminUser.name, email: adminUser.email },
+    "Admin created"
+  );
 });
 
 export const suspendUser = asyncHandler(async (req: Request, res: Response) => {

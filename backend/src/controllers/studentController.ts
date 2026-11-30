@@ -1,14 +1,26 @@
 import { Request, Response } from "express";
-import { asyncHandler } from "../middleware/errorMiddleware";
+import { asyncHandler, AppError } from "../middleware/errorMiddleware";
 import * as studentService from "../services/studentService";
 import { sendSuccess, sendList } from "../utils/apiResponse";
 import { getPagination, buildPaginationMeta } from "../utils/pagination";
 import { Student } from "../models/Student";
-import { AppError } from "../middleware/errorMiddleware";
 
 export const getMyProfile = asyncHandler(async (req: Request, res: Response) => {
   const student = await studentService.getStudentByUserId(req.user!.userId);
   sendSuccess(res, student);
+});
+
+export const uploadResume = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.file) {
+    throw new AppError("Please upload a PDF or DOCX resume file", 400, "NO_FILE");
+  }
+  const result = await studentService.uploadStudentResume(req.user!.userId, req.file);
+  sendSuccess(res, result, "Resume uploaded successfully");
+});
+
+export const getMyResume = asyncHandler(async (req: Request, res: Response) => {
+  const resume = await studentService.getStudentResume(req.user!.userId);
+  sendSuccess(res, resume);
 });
 
 export const updateMyProfile = asyncHandler(async (req: Request, res: Response) => {

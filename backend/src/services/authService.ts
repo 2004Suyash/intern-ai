@@ -1,12 +1,67 @@
 import crypto from "crypto";
-import { User }          from "../models/User";
+import { User, IUser }    from "../models/User";
 import { Student }       from "../models/Student";
 import { Company }       from "../models/Company";
+import { Admin }         from "../models/Admin";
 import { hashPassword, comparePassword } from "../utils/password";
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from "../utils/jwt";
 import { AppError }      from "../middleware/errorMiddleware";
 import { sendMail }      from "../config/mail";
 import { env }           from "../config/env";
+
+async function ensureRoleProfileDocument(
+  user: Pick<IUser, "_id" | "name" | "email" | "role" | "phone" | "avatar">,
+  options?: { isGoogle?: boolean }
+): Promise<void> {
+  if (user.role === "student") {
+    const existingStudent = await Student.exists({ userId: user._id });
+    if (!existingStudent) {
+      await Student.create({
+        userId: user._id,
+        fullName: user.name,
+        email: user.email,
+        avatar: user.avatar,
+        phone: user.phone,
+        university: options?.isGoogle ? "National Institute of Technology" : "",
+        branch: options?.isGoogle ? "Computer Science" : "",
+        degree: options?.isGoogle ? "B.Tech" : "",
+        cgpa: options?.isGoogle ? 8.5 : 0,
+        graduationYear: new Date().getFullYear() + 2,
+      });
+    }
+    return;
+  }
+
+  if (user.role === "company") {
+    const existingCompany = await Company.exists({ userId: user._id });
+    if (!existingCompany) {
+      await Company.create({
+        userId: user._id,
+        companyName: user.name,
+        email: user.email,
+        phone: user.phone,
+        industry: options?.isGoogle ? "Information Technology" : "",
+      });
+    }
+    return;
+  }
+
+  if (user.role === "admin") {
+    const existingAdmin = await Admin.exists({ userId: user._id });
+    if (!existingAdmin) {
+      await Admin.create({
+        userId: user._id,
+        fullName: user.name,
+        email: user.email,
+        avatar: user.avatar,
+        phone: user.phone,
+        department: "PM Internship Operations",
+        designation: "Platform Administrator",
+        accessLevel: "platform_admin",
+      });
+    }
+  }
+}
 
 /* ── Register ─────────────────────────────────────────────── */
 export async function register(body: {
@@ -29,28 +84,14 @@ export async function register(body: {
     isEmailVerified:  false,
   });
 
-  // Create role profile
-  if (body.role === "student") {
-    await Student.create({
-      userId:        user._id,
-      fullName:      body.name,
-      email:         user.email,
-      phone:         body.phone,
-      university:    "",
-      branch:        "",
-      degree:        "",
-      cgpa:          0,
-      graduationYear: new Date().getFullYear() + 2,
-    });
-  } else if (body.role === "company") {
-    await Company.create({
-      userId:      user._id,
-      companyName: body.name,
-      email:       user.email,
-      phone:       body.phone,
-      industry:    "",
-    });
-  }
+  // Create role profile in the matching collection (students / companies / admins)
+  await ensureRoleProfileDocument(user);
+
+  const jwtPayload = { userId: String(user._id), role: user.role, email: user.email };
+  const accessToken = signAccessToken(jwtPayload);
+  const refreshToken = signRefreshToken(jwtPayload);
+  user.refreshToken = refreshToken;
+  await user.save();
 
   // Send verification email
   const verifyUrl = `${env.clientUrl}/verify-email?token=${token}`;
@@ -61,7 +102,15 @@ export async function register(body: {
     text:    `Verify your email: ${verifyUrl}`,
   });
 
-  return { id: user._id, name: user.name, email: user.email, role: user.role };
+  return {
+    id: user._id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    accessToken,
+    refreshToken,
+    user: { id: user._id, name: user.name, email: user.email, role: user.role },
+  };
 }
 
 /* ── Login ────────────────────────────────────────────────── */
@@ -73,6 +122,9 @@ export async function login(email: string, password: string, role: string) {
 
   const valid = await comparePassword(password, user.password);
   if (!valid) throw new AppError("Invalid credentials", 401, "INVALID_CREDENTIALS");
+
+  // Backfill role collection document if an existing user predates profile creation
+  await ensureRoleProfileDocument(user);
 
   const payload   = { userId: String(user._id), role: user.role, email: user.email };
   const access    = signAccessToken(payload);
@@ -111,28 +163,9 @@ export async function googleAuth(data: {
       isActive:        true,
     });
 
-    if (data.role === "student") {
-      await Student.create({
-        userId:         user._id,
-        fullName:       data.name,
-        email:          emailLower,
-        avatar:         data.avatar,
-        phone:          "",
-        university:     "National Institute of Technology",
-        branch:         "Computer Science",
-        degree:         "B.Tech",
-        cgpa:           8.5,
-        graduationYear: new Date().getFullYear() + 2,
-      });
-    } else if (data.role === "company") {
-      await Company.create({
-        userId:      user._id,
-        companyName: data.name,
-        email:       emailLower,
-        phone:       "",
-        industry:    "Information Technology",
-      });
-    }
+    await ensureRoleProfileDocument(user, { isGoogle: true });
+  } else {
+    await ensureRoleProfileDocument(user, { isGoogle: true });
   }
 
   if (!user.isActive) throw new AppError("Account deactivated", 403, "ACCOUNT_INACTIVE");

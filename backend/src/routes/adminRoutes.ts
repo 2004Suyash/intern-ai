@@ -8,7 +8,9 @@ import * as allocCtrl    from "../controllers/allocationController";
 import * as analyticsCtrl from "../controllers/analyticsController";
 import * as auditCtrl    from "../controllers/auditLogController";
 import * as reportCtrl   from "../controllers/reportController";
-import * as intelCtrl    from "../controllers/intelligenceController";
+import * as fairnessCtrl from "../controllers/fairnessController";
+import * as swapCtrl     from "../controllers/swapController";
+import * as checkInCtrl  from "../controllers/checkInController";
 import { authenticate, requireAdmin } from "../middleware/authMiddleware";
 
 const router = Router();
@@ -130,14 +132,14 @@ router.post("/reallocation/:id/approve", allocCtrl.approveAllocation);
 router.post("/reallocation/:id/reject",  allocCtrl.rejectAllocation);
 
 // Fairness
-router.get("/fairness",              intelCtrl.getFairnessDashboard);
-router.get("/fairness/:internshipId",intelCtrl.getFairnessDashboard);
+router.get("/fairness",              fairnessCtrl.getFairnessDashboard);
+router.get("/fairness/:internshipId",fairnessCtrl.getFairnessDashboard);
 
 // Swaps management
-router.get("/swaps",              intelCtrl.getSwaps);
-router.get("/swaps/:id",          intelCtrl.getSwapById);
-router.post("/swaps/:id/approve", intelCtrl.approveSwap);
-router.post("/swaps/:id/reject",  intelCtrl.rejectSwap);
+router.get("/swaps",              swapCtrl.getSwaps);
+router.get("/swaps/:id",          swapCtrl.getSwapById);
+router.post("/swaps/:id/approve", swapCtrl.approveSwap);
+router.post("/swaps/:id/reject",  swapCtrl.rejectSwap);
 
 // Capacity & allocation simulator  
 router.post("/capacity-simulator", async (req, res, next) => {
@@ -150,6 +152,6 @@ router.post("/capacity-simulator", async (req, res, next) => {
 });
 
 // Check-ins
-router.get("/check-ins",          intelCtrl.getAllCheckIns);
+router.get("/check-ins",          checkInCtrl.getAllCheckIns);
 
 export default router;

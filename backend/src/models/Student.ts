@@ -67,7 +67,10 @@ export interface IStudent extends Document {
   previousInternships: IPreviousInternship[];
   projects:            IProject[];
   certifications:      ICertification[];
-  resumeUrl?:          string;
+  resumeKey?:          string | null;
+  resumeOriginalName?: string | null;
+  resumeUpdatedAt?:    Date | null;
+  resumeUrl?:          string | null;
   linkedinUrl?:        string;
   githubUrl?:          string;
   profileCompletion:   number;
@@ -141,7 +144,10 @@ const StudentSchema = new Schema<IStudent>(
     previousInternships:[PreviousInternshipSchema],
     projects:           [ProjectSchema],
     certifications:     [CertificationSchema],
-    resumeUrl:          { type: String },
+    resumeKey:          { type: String, default: null },
+    resumeOriginalName: { type: String, default: null },
+    resumeUpdatedAt:    { type: Date, default: null },
+    resumeUrl:          { type: String, default: null },
     linkedinUrl:        { type: String },
     githubUrl:          { type: String },
     profileCompletion:  { type: Number, default: 0, min: 0, max: 100 },

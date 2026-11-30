@@ -5,6 +5,7 @@ import { sendSuccess, sendCreated } from "../utils/apiResponse";
 import { User } from "../models/User";
 import { Student } from "../models/Student";
 import { Company }  from "../models/Company";
+import { Admin }    from "../models/Admin";
 import { AppError } from "../middleware/errorMiddleware";
 
 export const register = asyncHandler(async (req: Request, res: Response) => {
@@ -66,6 +67,8 @@ export const getMe = asyncHandler(async (req: Request, res: Response) => {
     profile = await Student.findOne({ userId: user._id }).lean();
   } else if (user.role === "company") {
     profile = await Company.findOne({ userId: user._id }).lean();
+  } else if (user.role === "admin") {
+    profile = await Admin.findOne({ userId: user._id }).lean();
   }
 
   sendSuccess(res, { user, profile });

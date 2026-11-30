@@ -1,31 +1,111 @@
 import { Student, IStudent } from "../models/Student";
-import { Application }       from "../models/Application";
-import { Allocation }        from "../models/Allocation";
-import { Recommendation }    from "../models/Recommendation";
-import { AppError }          from "../middleware/errorMiddleware";
+import { Application } from "../models/Application";
+import { Allocation } from "../models/Allocation";
+import { Recommendation } from "../models/Recommendation";
+import { Resume } from "../models/Resume";
+import { AppError } from "../middleware/errorMiddleware";
+import { deleteCvFromS3, getCvSignedUrl, uploadCvToS3 } from "./s3Service";
 
 function calcCompletion(s: Partial<IStudent>): number {
   let score = 0;
-  if (s.fullName)              score += 10;
-  if (s.phone)                 score += 5;
-  if (s.dateOfBirth)           score += 5;
-  if (s.state && s.city)       score += 5;
-  if (s.university)            score += 10;
-  if (s.branch)                score += 10;
-  if (s.cgpa)                  score += 5;
-  if (s.education?.length)     score += 10;
+  if (s.fullName) score += 10;
+  if (s.phone) score += 5;
+  if (s.dateOfBirth) score += 5;
+  if (s.state && s.city) score += 5;
+  if (s.university) score += 10;
+  if (s.branch) score += 10;
+  if (s.cgpa) score += 5;
+  if (s.education?.length) score += 10;
   if ((s.skills?.length ?? 0) >= 3) score += 15;
-  if (s.interests?.length)     score += 5;
+  if (s.interests?.length) score += 5;
   if (s.preferredLocations?.length) score += 5;
-  if (s.resumeUrl)             score += 10;
-  if (s.linkedinUrl)           score += 5;
+  if (s.resumeKey || s.resumeUrl) score += 10;
+  if (s.linkedinUrl) score += 5;
   return Math.min(100, score);
 }
 
-export async function getStudentByUserId(userId: string) {
-  const s = await Student.findOne({ userId }).lean();
-  if (!s) throw new AppError("Student profile not found", 404, "NOT_FOUND");
-  return s;
+export async function getStudentByUserId(
+  userId: string
+): Promise<Record<string, unknown>> {
+  const student = await Student.findOne({ userId }).lean();
+  if (!student) throw new AppError("Student profile not found", 404, "NOT_FOUND");
+
+  let previewUrl: string | null = null;
+  if (student.resumeKey) {
+    previewUrl = await getCvSignedUrl(student.resumeKey);
+  }
+
+  return {
+    ...student,
+    resumeOriginalName: student.resumeOriginalName ?? null,
+    resumeUpdatedAt: student.resumeUpdatedAt ?? null,
+    previewUrl,
+  };
+}
+
+export async function uploadStudentResume(userId: string, file: Express.Multer.File) {
+  const student = await Student.findOne({ userId });
+  if (!student) throw new AppError("Student profile not found", 404, "NOT_FOUND");
+
+  const previousKey = student.resumeKey;
+  const resumeKey = await uploadCvToS3(String(student._id), file);
+
+  if (previousKey && previousKey !== resumeKey) {
+    await deleteCvFromS3(previousKey);
+  }
+
+  const now = new Date();
+  student.resumeKey = resumeKey;
+  student.resumeOriginalName = file.originalname;
+  student.resumeUpdatedAt = now;
+  student.resumeUrl = resumeKey;
+  student.profileCompletion = calcCompletion(student);
+  await student.save();
+
+  await Resume.updateMany({ studentId: student._id }, { isActive: false });
+  await Resume.create({
+    studentId: student._id,
+    userId,
+    fileName: file.originalname,
+    filePath: resumeKey,
+    fileSize: file.size,
+    mimeType: file.mimetype,
+    isActive: true,
+    uploadedAt: now,
+  });
+
+  const previewUrl = await getCvSignedUrl(resumeKey);
+
+  return {
+    resumeKey,
+    fileName: file.originalname,
+    updatedAt: now,
+    previewUrl,
+  };
+}
+
+export async function getStudentResume(userId: string) {
+  const student = await Student.findOne({ userId })
+    .select("resumeKey resumeOriginalName resumeUpdatedAt")
+    .lean();
+  if (!student) throw new AppError("Student profile not found", 404, "NOT_FOUND");
+
+  if (!student.resumeKey) {
+    return {
+      resumeKey: null,
+      fileName: null,
+      updatedAt: null,
+      previewUrl: null,
+    };
+  }
+
+  const previewUrl = await getCvSignedUrl(student.resumeKey);
+  return {
+    resumeKey: student.resumeKey,
+    fileName: student.resumeOriginalName ?? "resume.pdf",
+    updatedAt: student.resumeUpdatedAt ?? null,
+    previewUrl,
+  };
 }
 
 export async function updateStudentProfile(userId: string, data: Partial<IStudent>) {
@@ -67,21 +147,24 @@ export async function getDashboard(userId: string) {
   return {
     student,
     stats: {
-      applicationsCount:   apps.length,
-      shortlistedCount:    apps.filter((a) => a.status === "Shortlisted").length,
-      allocationsCount:    allocs.filter((a) => a.status === "Approved").length,
-      recommendationsCount:recs.length,
-      topMatchScore:       recs[0]?.matchScore ?? 0,
+      applicationsCount: apps.length,
+      shortlistedCount: apps.filter((a) => a.status === "Shortlisted").length,
+      allocationsCount: allocs.filter((a) => a.status === "Approved").length,
+      recommendationsCount: recs.length,
+      topMatchScore: recs[0]?.matchScore ?? 0,
     },
     recentApplications: apps,
     topRecommendations: recs,
-    activeAllocation:   active ?? null,
+    activeAllocation: active ?? null,
   };
 }
 
 export async function getStudentsList(filters: {
-  page: number; limit: number; search?: string;
-  status?: string; branch?: string;
+  page: number;
+  limit: number;
+  search?: string;
+  status?: string;
+  branch?: string;
 }) {
   const { page, limit, search, status, branch } = filters;
   const query: Record<string, unknown> = {};
@@ -89,13 +172,13 @@ export async function getStudentsList(filters: {
   if (branch) query.branch = branch;
   if (search) {
     query.$or = [
-      { fullName:   { $regex: search, $options: "i" } },
-      { email:      { $regex: search, $options: "i" } },
+      { fullName: { $regex: search, $options: "i" } },
+      { email: { $regex: search, $options: "i" } },
       { university: { $regex: search, $options: "i" } },
     ];
   }
-  const skip  = (page - 1) * limit;
+  const skip = (page - 1) * limit;
   const total = await Student.countDocuments(query);
-  const data  = await Student.find(query).skip(skip).limit(limit).lean();
+  const data = await Student.find(query).skip(skip).limit(limit).lean();
   return { data, total };
 }

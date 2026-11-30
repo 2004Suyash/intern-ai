@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from "express";
+import { MulterError } from "multer";
 import { ZodError } from "zod";
 import { env } from "../config/env";
 import { logger } from "../utils/logger";
@@ -79,6 +80,20 @@ export function errorHandler(
       success: false,
       message: "Token expired",
       error: { code: "TOKEN_EXPIRED" },
+    });
+    return;
+  }
+
+  // Multer upload errors
+  if (err instanceof MulterError) {
+    const msg =
+      err.code === "LIMIT_FILE_SIZE"
+        ? "File exceeds maximum allowed size (5 MB)"
+        : err.message;
+    res.status(400).json({
+      success: false,
+      message: msg,
+      error: { code: err.code },
     });
     return;
   }

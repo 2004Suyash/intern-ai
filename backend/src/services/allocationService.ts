@@ -1,51 +1,24 @@
 import mongoose from "mongoose";
-import { Allocation }  from "../models/Allocation";
+import { Allocation } from "../models/Allocation";
 import { Application } from "../models/Application";
-import { Internship }  from "../models/Internship";
-import { Student }     from "../models/Student";
-import { Rule }        from "../models/Rule";
-import { calculateScore, ScoreWeights } from "../utils/scoreCalculator";
+import { Internship } from "../models/Internship";
+import { Student } from "../models/Student";
+import { calculateScore } from "../utils/scoreCalculator";
 import { createNotification } from "./notificationService";
-import { createAuditLog }     from "./auditLogService";
-import { AppError }           from "../middleware/errorMiddleware";
-
-async function getWeights(): Promise<ScoreWeights> {
-  const rule = await Rule.findOne({ type: "matching", isActive: true }).lean();
-  if (rule?.weights) return rule.weights as ScoreWeights;
-  return { skillMatch: 40, qualification: 20, location: 15, interest: 15, experience: 10 };
-}
-
-async function getEligibilityCriteria() {
-  const rule = await Rule.findOne({ type: "eligibility", isActive: true }).lean();
-  return rule?.eligibilityCriteria ?? {
-    minimumCGPA: 6.0, minimumSkills: 2,
-    requireResume: false, requireVerification: false, allowedBranches: [],
-  };
-}
-
-function buildStudentProfile(s: InstanceType<typeof Student>) {
-  return {
-    skills: s.skills.map((sk: { name: string }) => sk.name),
-    interests: s.interests, preferredLocations: s.preferredLocations,
-    preferredSectors: s.preferredSectors, preferredWorkMode: s.preferredWorkMode,
-    cgpa: s.cgpa, graduationYear: s.graduationYear, branch: s.branch,
-    degree: s.degree, city: s.city ?? "", state: s.state ?? "",
-    experienceCount: (s.projects?.length ?? 0) + (s.previousInternships?.length ?? 0),
-  };
-}
-
-function buildInternshipProfile(i: InstanceType<typeof Internship>) {
-  return {
-    requiredSkills: i.requiredSkills, sector: i.sector,
-    location: `${i.city}, ${i.state}`, city: i.city, state: i.state,
-    workMode: i.workMode, minimumCGPA: i.minimumCGPA,
-    eligibleBranches: i.eligibleBranches, qualification: i.qualification,
-  };
-}
+import { createAuditLog } from "./auditLogService";
+import { AppError } from "../middleware/errorMiddleware";
+import {
+  buildInternshipProfile,
+  buildStudentProfile,
+  getAllocationWeights,
+  getEligibilityCriteria,
+  isStudentEligibleForRule,
+  supportsMongoTransactions,
+} from "./allocationHelpers";
 
 export async function runSmartAllocation(adminId: string, adminName: string, cycle?: string) {
   const allocationCycle = cycle ?? `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
-  const weights         = await getWeights();
+  const weights         = await getAllocationWeights();
   const eligibility     = await getEligibilityCriteria();
 
   // Fetch active internships with seats
@@ -53,8 +26,7 @@ export async function runSmartAllocation(adminId: string, adminName: string, cyc
   const results: { allocated: number; waitlisted: number; notAllocated: number } =
     { allocated: 0, waitlisted: 0, notAllocated: 0 };
 
-  const desc = (mongoose.connection as any).client?.topology?.description;
-  const supportsTransactions = Boolean(desc?.setName || desc?.type === "ReplicaSetWithPrimary" || desc?.type === "Sharded");
+  const supportsTransactions = supportsMongoTransactions();
 
   for (const internship of internships) {
     let session: import("mongoose").ClientSession | null = null;
@@ -91,10 +63,7 @@ export async function runSmartAllocation(adminId: string, adminName: string, cyc
         if (!student) continue;
 
         // Eligibility checks
-        let eligible = true;
-        if (student.cgpa < eligibility.minimumCGPA) eligible = false;
-        if (student.skills.length < eligibility.minimumSkills) eligible = false;
-        if (eligibility.requireVerification && student.verificationStatus !== "Verified") eligible = false;
+        let eligible = isStudentEligibleForRule(student, eligibility);
 
         const score = calculateScore(buildStudentProfile(student), buildInternshipProfile(internship), weights);
         if (!score.isEligible) eligible = false;

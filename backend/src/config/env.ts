@@ -15,7 +15,7 @@ function optional(key: string, fallback: string): string {
 }
 
 export const env = {
-  port: parseInt(optional("PORT", "5001"), 10),
+  port: parseInt(optional("PORT", "5000"), 10),
   nodeEnv: optional("NODE_ENV", "development"),
   isDev: optional("NODE_ENV", "development") === "development",
   isProd: optional("NODE_ENV", "development") === "production",
@@ -33,6 +33,13 @@ export const env = {
   },
 
   clientUrl: optional("CLIENT_URL", "http://localhost:3000"),
+
+  aws: {
+    region: optional("AWS_REGION", "ap-south-1"),
+    accessKeyId: optional("AWS_ACCESS_KEY_ID", ""),
+    secretAccessKey: optional("AWS_SECRET_ACCESS_KEY", ""),
+    bucketName: optional("AWS_BUCKET_NAME", ""),
+  },
 
   smtp: {
     host: optional("SMTP_HOST", "smtp.gmail.com"),
