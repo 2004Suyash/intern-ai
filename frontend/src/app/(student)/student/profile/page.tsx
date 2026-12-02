@@ -356,6 +356,7 @@ export default function StudentProfilePage() {
                   <Input
                     value={draft.phone}
                     onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
+                    placeholder="Enter phone number"
                     className="h-8 rounded-lg text-xs"
                   />
                 </div>
@@ -365,6 +366,7 @@ export default function StudentProfilePage() {
                     <Input
                       value={draft.city}
                       onChange={(e) => setDraft({ ...draft, city: e.target.value })}
+                      placeholder="Enter city"
                       className="h-8 rounded-lg text-xs"
                     />
                   </div>
@@ -373,6 +375,7 @@ export default function StudentProfilePage() {
                     <Input
                       value={draft.state}
                       onChange={(e) => setDraft({ ...draft, state: e.target.value })}
+                      placeholder="Enter state"
                       className="h-8 rounded-lg text-xs"
                     />
                   </div>
@@ -387,6 +390,7 @@ export default function StudentProfilePage() {
                     onChange={(e) =>
                       setDraft({ ...draft, graduationYear: Number(e.target.value) })
                     }
+                    placeholder="Enter graduation year"
                     className="h-8 rounded-lg text-xs"
                   />
                 </div>
@@ -396,7 +400,7 @@ export default function StudentProfilePage() {
                   <Input
                     value={draft.linkedinUrl}
                     onChange={(e) => setDraft({ ...draft, linkedinUrl: e.target.value })}
-                    placeholder="https://linkedin.com/in/..."
+                    placeholder="Enter LinkedIn profile URL"
                     className="h-8 rounded-lg text-xs"
                   />
                 </div>
@@ -405,7 +409,7 @@ export default function StudentProfilePage() {
                   <Input
                     value={draft.githubUrl}
                     onChange={(e) => setDraft({ ...draft, githubUrl: e.target.value })}
-                    placeholder="https://github.com/..."
+                    placeholder="Enter GitHub profile URL"
                     className="h-8 rounded-lg text-xs"
                   />
                 </div>
@@ -423,12 +427,14 @@ export default function StudentProfilePage() {
                       <span className="text-foreground">{student.phone}</span>
                     </div>
                   )}
-                  <div className="flex items-center gap-2.5 text-muted-foreground">
-                    <MapPinIcon className="size-3.5 shrink-0 text-primary/80" />
-                    <span className="text-foreground">
-                      {student.city || "New Delhi"}, {student.state || "India"}
-                    </span>
-                  </div>
+                  {(student.city || student.state) && (
+                    <div className="flex items-center gap-2.5 text-muted-foreground">
+                      <MapPinIcon className="size-3.5 shrink-0 text-primary/80" />
+                      <span className="text-foreground">
+                        {[student.city, student.state].filter(Boolean).join(", ")}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex items-center gap-2.5 text-muted-foreground">
                     <CalendarIcon className="size-3.5 shrink-0 text-primary/80" />
                     <span className="text-foreground">
@@ -519,7 +525,7 @@ export default function StudentProfilePage() {
                         <Input
                           value={edu.degree}
                           onChange={(e) => updateEdu(idx, { degree: e.target.value })}
-                          placeholder="B.Tech – Computer Science"
+                          placeholder="Enter degree name"
                           className="h-8 rounded-lg text-xs"
                         />
                       </div>
@@ -528,7 +534,7 @@ export default function StudentProfilePage() {
                         <Input
                           value={edu.institution}
                           onChange={(e) => updateEdu(idx, { institution: e.target.value })}
-                          placeholder="National Institute of Technology"
+                          placeholder="Enter institution name"
                           className="h-8 rounded-lg text-xs"
                         />
                       </div>
@@ -820,7 +826,7 @@ export default function StudentProfilePage() {
                             <Input
                               value={exp.role}
                               onChange={(e) => updateExp(idx, { role: e.target.value })}
-                              placeholder="Frontend Intern"
+                              placeholder="Enter role title"
                               className="h-8 rounded-lg text-xs"
                             />
                           </div>
@@ -829,7 +835,7 @@ export default function StudentProfilePage() {
                             <Input
                               value={exp.company}
                               onChange={(e) => updateExp(idx, { company: e.target.value })}
-                              placeholder="TechCorp"
+                              placeholder="Enter company name"
                               className="h-8 rounded-lg text-xs"
                             />
                           </div>

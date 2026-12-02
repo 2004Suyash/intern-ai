@@ -76,42 +76,25 @@ export function ensureLocalRoleProfile(params: {
         userId,
         fullName: name,
         email: emailLower,
-        phone: phone || "9876543210",
-        dateOfBirth: isGoogle ? "2003-05-15" : "2003-01-01",
-        gender: isGoogle ? "Male" : "Other",
-        state: "Delhi",
-        city: "New Delhi",
-        university: "National Institute of Technology",
-        branch: isGoogle ? "Computer Science & AI" : "Computer Science",
-        degree: "B.Tech",
-        cgpa: isGoogle ? 8.8 : 8.5,
+        phone: phone || "",
+        dateOfBirth: "",
+        gender: "Prefer not to say",
+        state: "",
+        city: "",
+        university: "",
+        branch: "",
+        degree: "",
+        cgpa: 0,
         graduationYear: 2026,
-        education: [
-          {
-            id: `edu_${userId}`,
-            degree: isGoogle ? "B.Tech – Computer Science & AI" : "B.Tech – Computer Science",
-            institution: "National Institute of Technology",
-            branch: isGoogle ? "Computer Science & AI" : "Computer Science",
-            cgpa: isGoogle ? 8.8 : 8.5,
-            startYear: 2022,
-            endYear: null,
-            isCurrently: true,
-          },
-        ],
-        skills: isGoogle
-          ? ["React", "TypeScript", "Python", "AI/ML"]
-          : ["React", "Node.js", "TypeScript", "Python"],
-        interests: isGoogle
-          ? ["Artificial Intelligence", "Web Development", "Cloud Systems"]
-          : ["Web Development", "AI/ML", "Cloud Computing"],
-        preferredLocations: isGoogle
-          ? ["Bengaluru", "Delhi", "Hyderabad", "Remote"]
-          : ["Bengaluru", "Delhi", "Remote"],
-        preferredSectors: ["Software Development", "Information Technology"],
-        workMode: "Remote",
+        education: [],
+        skills: [],
+        interests: [],
+        preferredLocations: [],
+        preferredSectors: [],
+        workMode: "Hybrid",
         previousInternships: [],
-        profileCompletion: isGoogle ? 92 : 85,
-        verificationStatus: "Verified",
+        profileCompletion: 20,
+        verificationStatus: "Pending",
         isActive: true,
         createdAt: now,
         updatedAt: now,
@@ -277,19 +260,58 @@ export function saveLocalStudentProfile(
   updates: Record<string, unknown>
 ): Record<string, unknown> | null {
   const emailLower = params.email?.toLowerCase();
+  const isSeedAarav = emailLower === "aarav@student.com" || params.userId === "u1";
   return saveLocalEntityProfile(CUSTOM_STUDENTS_KEY, params, updates, () => {
-    const base =
-      mockStudents.find(
-        (s) =>
-          s.userId === params.userId ||
-          (emailLower && s.email.toLowerCase() === emailLower)
-      ) ?? mockStudents[0];
+    const matched = mockStudents.find(
+      (s) =>
+        s.userId === params.userId ||
+        (emailLower && s.email.toLowerCase() === emailLower)
+    );
+    if (matched) {
+      return {
+        ...matched,
+        id: `s_${params.userId}`,
+        userId: params.userId,
+        fullName: params.name || matched.fullName,
+        email: emailLower || matched.email,
+      };
+    }
+    if (isSeedAarav) {
+      return {
+        ...mockStudents[0],
+        id: `s_${params.userId}`,
+        userId: params.userId,
+        fullName: params.name || mockStudents[0].fullName,
+        email: emailLower || mockStudents[0].email,
+      };
+    }
     return {
-      ...base,
       id: `s_${params.userId}`,
       userId: params.userId,
-      fullName: params.name || base.fullName,
-      email: emailLower || base.email,
+      fullName: params.name || "Student",
+      email: emailLower || "",
+      phone: "",
+      dateOfBirth: "",
+      gender: "Prefer not to say",
+      state: "",
+      city: "",
+      education: [],
+      university: "",
+      branch: "",
+      degree: "",
+      cgpa: 0,
+      graduationYear: 2026,
+      skills: [],
+      interests: [],
+      preferredLocations: [],
+      preferredSectors: [],
+      workMode: "Hybrid",
+      previousInternships: [],
+      profileCompletion: 15,
+      verificationStatus: "Pending",
+      isActive: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     };
   });
 }

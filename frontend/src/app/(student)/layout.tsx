@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { StudentSidebar } from "@/components/student/StudentSidebar";
 import { StudentTopbar } from "@/components/student/StudentTopbar";
+import { ROLE_HOME } from "@/lib/permissions";
+import { useAuthStore } from "@/store/authStore";
 
 interface StudentLayoutProps {
   children: React.ReactNode;
@@ -10,6 +13,14 @@ interface StudentLayoutProps {
 
 export default function StudentLayout({ children }: StudentLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const router = useRouter();
+  const user = useAuthStore((s) => s.user);
+
+  useEffect(() => {
+    if (user && user.role && user.role !== "student") {
+      router.replace(ROLE_HOME[user.role]);
+    }
+  }, [user, router]);
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-background text-foreground">

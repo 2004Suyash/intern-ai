@@ -164,6 +164,8 @@ export default function StudentDashboardPage() {
         recommendations={recommendations}
         assessmentResults={assessmentResults}
         suitabilityResults={suitabilityResults}
+        readiness={readiness}
+        profileCompletion={student.profileCompletion}
       />
 
       {/* Allocation, Application Pipeline Donut, and Profile Completion */}

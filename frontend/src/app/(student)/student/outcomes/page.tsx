@@ -25,12 +25,18 @@ import { useStudent } from "@/hooks/useStudent";
 
 export default function OutcomesPage() {
   const { student, outcomes: userOutcomes } = useStudent();
+  const isSeedStudent =
+    student.id === "s1" || student.email?.toLowerCase() === "aarav@student.com";
   const rawOutcomes =
-    userOutcomes && userOutcomes.length > 0 ? userOutcomes : mockInternshipOutcomes;
+    userOutcomes && userOutcomes.length > 0
+      ? userOutcomes
+      : isSeedStudent
+      ? mockInternshipOutcomes
+      : [];
   const outcome = rawOutcomes[0];
 
   const evals = mockCompanyEvaluations.filter((e) => e.studentId === student?.id);
-  const evaluation = evals.length > 0 ? evals[0] : mockCompanyEvaluations[0];
+  const evaluation = evals.length > 0 ? evals[0] : isSeedStudent ? mockCompanyEvaluations[0] : null;
 
   if (!outcome) {
     return (

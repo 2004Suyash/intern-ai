@@ -52,8 +52,18 @@ export function StudentMetricsOverview({
       label: "Role Suitability",
       value: `${stats.topSuitability}%`,
       sublabel: `Peak AI match: ${stats.topMatchScore}%`,
-      badge: stats.topSuitability >= 80 ? "Strong fit" : "Competitive",
-      badgeColor: "text-emerald-600 bg-emerald-500/10 border-emerald-500/20 dark:text-emerald-400",
+      badge:
+        stats.topSuitability === 0
+          ? "No data"
+          : stats.topSuitability >= 80
+          ? "Strong fit"
+          : stats.topSuitability >= 60
+          ? "Competitive"
+          : "Building",
+      badgeColor:
+        stats.topSuitability === 0
+          ? "text-muted-foreground bg-muted/60 border-border"
+          : "text-emerald-600 bg-emerald-500/10 border-emerald-500/20 dark:text-emerald-400",
       progress: stats.topSuitability,
       barColor: "bg-emerald-500",
       icon: TrendingUpIcon,
@@ -76,8 +86,16 @@ export function StudentMetricsOverview({
       label: "Career Readiness",
       value: `${stats.currentReadiness}%`,
       sublabel: `Profile ${profileCompletion}% · CGPA ${cgpa ? cgpa.toFixed(1) : "—"}`,
-      badge: stats.currentReadiness >= 75 ? "Interview ready" : "Growing",
-      badgeColor: "text-violet-600 bg-violet-500/10 border-violet-500/20 dark:text-violet-400",
+      badge:
+        stats.currentReadiness >= 75
+          ? "Interview ready"
+          : stats.currentReadiness >= 30
+          ? "Growing"
+          : "Starter",
+      badgeColor:
+        stats.currentReadiness >= 30
+          ? "text-violet-600 bg-violet-500/10 border-violet-500/20 dark:text-violet-400"
+          : "text-muted-foreground bg-muted/60 border-border",
       progress: stats.currentReadiness,
       barColor: "bg-violet-500",
       icon: AwardIcon,

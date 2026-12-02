@@ -32,6 +32,13 @@ interface StudentAnalyticsChartsProps {
   recommendations: Recommendation[];
   assessmentResults: AssessmentResult[];
   suitabilityResults: SuitabilityResult[];
+  readiness: {
+    skillReadiness: number;
+    assessmentReadiness: number;
+    projectReadiness: number;
+    overallReadiness: number;
+  };
+  profileCompletion: number;
 }
 
 function truncateLabel(value: string, max = 14) {
@@ -42,6 +49,8 @@ export function StudentAnalyticsCharts({
   recommendations,
   assessmentResults,
   suitabilityResults,
+  readiness,
+  profileCompletion,
 }: StudentAnalyticsChartsProps) {
   const matchBarData = recommendations.slice(0, 5).map((rec) => ({
     name: truncateLabel(rec.companyName, 12),
@@ -91,13 +100,20 @@ export function StudentAnalyticsCharts({
         { dimension: "Experience", score: topSuitability.breakdown.experience },
       ]
     : [
-        { dimension: "Skills", score: 78 },
-        { dimension: "Assessments", score: 75 },
-        { dimension: "Projects", score: 70 },
-        { dimension: "Academic", score: 82 },
-        { dimension: "Qualification", score: 85 },
-        { dimension: "Experience", score: 65 },
+        { dimension: "Skills", score: readiness.skillReadiness },
+        { dimension: "Assessments", score: readiness.assessmentReadiness },
+        { dimension: "Projects", score: readiness.projectReadiness },
+        { dimension: "Profile", score: profileCompletion },
+        { dimension: "Overall", score: readiness.overallReadiness },
       ];
+
+  const radarSummaryScore = topSuitability
+    ? topSuitability.overallScore
+    : readiness.overallReadiness;
+
+  const hasRadarMetrics =
+    Boolean(topSuitability) ||
+    radarData.filter((item) => item.score > 0).length >= 2;
 
   return (
     <div className="space-y-5">
@@ -189,8 +205,17 @@ export function StudentAnalyticsCharts({
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-                No recommendation match data yet.
+              <div className="flex h-full flex-col items-center justify-center gap-2.5 text-center px-4">
+                <p className="text-xs text-muted-foreground">
+                  Add your technical skills in Profile to view live internship match scores.
+                </p>
+                <Link
+                  href={ROUTES.student.profile}
+                  className="inline-flex items-center gap-1 rounded-lg border border-border bg-muted/40 px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors"
+                >
+                  <span>Update Profile</span>
+                  <ArrowRightIcon className="size-3" />
+                </Link>
               </div>
             )}
           </div>
@@ -222,56 +247,78 @@ export function StudentAnalyticsCharts({
               <p className="text-xs text-muted-foreground mt-0.5 truncate">
                 {topSuitability
                   ? `${topSuitability.internshipTitle} · ${topSuitability.companyName}`
-                  : "6-factor placement suitability profile"}
+                  : "Your live skills, profile & readiness metrics"}
               </p>
             </div>
-            {topSuitability && (
-              <span className="rounded-full border border-indigo-500/25 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 tabular-nums">
-                {topSuitability.overallScore}% Fit
-              </span>
-            )}
+            <span className="rounded-full border border-indigo-500/25 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 tabular-nums">
+              {radarSummaryScore}% Ready
+            </span>
           </div>
 
           <div className="mt-2 h-56 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <RadarChart cx="50%" cy="50%" outerRadius="72%" data={radarData}>
-                <PolarGrid stroke="currentColor" className="text-border" />
-                <PolarAngleAxis
-                  dataKey="dimension"
-                  tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
-                />
-                <Tooltip
-                  content={({ active, payload }) => {
-                    if (!active || !payload?.length) return null;
-                    const item = payload[0].payload as (typeof radarData)[number];
-                    return (
-                      <div className="rounded-xl border border-border bg-popover px-3 py-1.5 text-xs text-popover-foreground shadow-md">
-                        <span className="font-semibold">{item.dimension}:</span>{" "}
-                        <span className="tabular-nums text-indigo-500 font-semibold">
-                          {item.score}%
-                        </span>
-                      </div>
-                    );
-                  }}
-                />
-                <Radar
-                  name="Competency"
-                  dataKey="score"
-                  stroke="#6366f1"
-                  fill="#6366f1"
-                  fillOpacity={0.22}
-                  strokeWidth={2}
-                />
-              </RadarChart>
-            </ResponsiveContainer>
+            {hasRadarMetrics ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <RadarChart cx="50%" cy="50%" outerRadius="72%" data={radarData}>
+                  <PolarGrid stroke="currentColor" className="text-border" />
+                  <PolarAngleAxis
+                    dataKey="dimension"
+                    tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+                  />
+                  <Tooltip
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) return null;
+                      const item = payload[0].payload as (typeof radarData)[number];
+                      return (
+                        <div className="rounded-xl border border-border bg-popover px-3 py-1.5 text-xs text-popover-foreground shadow-md">
+                          <span className="font-semibold">{item.dimension}:</span>{" "}
+                          <span className="tabular-nums text-indigo-500 font-semibold">
+                            {item.score}%
+                          </span>
+                        </div>
+                      );
+                    }}
+                  />
+                  <Radar
+                    name="Competency"
+                    dataKey="score"
+                    stroke="#6366f1"
+                    fill="#6366f1"
+                    fillOpacity={0.22}
+                    strokeWidth={2}
+                  />
+                </RadarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="flex h-full flex-col items-center justify-center gap-2 text-center px-4">
+                <p className="text-xs text-muted-foreground">
+                  Complete your skills, resume, or assessments to generate your competency radar.
+                </p>
+                <Link
+                  href={ROUTES.student.profile}
+                  className="inline-flex items-center gap-1 rounded-lg border border-border bg-muted/40 px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors"
+                >
+                  <span>Complete Profile</span>
+                  <ArrowRightIcon className="size-3" />
+                </Link>
+              </div>
+            )}
           </div>
 
           <div className="mt-3 pt-3 border-t border-border/50 flex items-center justify-between text-xs">
             <span className="text-muted-foreground">
-              Strengths:{" "}
-              <strong className="text-foreground">
-                {topSuitability?.strengths?.[0] ?? "Core Technical Stack"}
-              </strong>
+              {topSuitability ? (
+                <>
+                  Strength:{" "}
+                  <strong className="text-foreground">
+                    {topSuitability.strengths?.[0] ?? "Core Technical Stack"}
+                  </strong>
+                </>
+              ) : (
+                <>
+                  Profile Readiness:{" "}
+                  <strong className="text-foreground tabular-nums">{radarSummaryScore}%</strong>
+                </>
+              )}
             </span>
             <Link
               href={ROUTES.student.suitability}

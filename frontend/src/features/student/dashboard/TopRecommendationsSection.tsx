@@ -27,11 +27,19 @@ export function TopRecommendationsSection({
           href={ROUTES.student.internships}
           className="text-xs font-medium text-orange-500 hover:underline inline-flex items-center gap-1"
         >
-          <span>Browse all ({recommendations.length})</span>
+          <span>Browse all</span>
           <ArrowRightIcon className="size-3" />
         </Link>
       </div>
 
+      {recommendations.length === 0 ? (
+        <Card className="rounded-2xl border border-border/80 bg-card p-6 text-center shadow-sm">
+          <p className="text-sm font-medium text-foreground">No personalized recommendations yet</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Add your technical skills and education in Profile to get tailored internship matches, or browse open internships directly.
+          </p>
+        </Card>
+      ) : (
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {recommendations.slice(0, 3).map((rec) => (
           <Card
@@ -92,6 +100,7 @@ export function TopRecommendationsSection({
           </Card>
         ))}
       </div>
+      )}
     </div>
   );
 }

@@ -379,7 +379,7 @@ function ApplyFormContent({
                   type="url"
                   value={linkedinUrl}
                   onChange={(e) => setLinkedinUrl(e.target.value)}
-                  placeholder="https://linkedin.com/in/username"
+                  placeholder="Enter LinkedIn profile URL"
                   className={INPUT_CLASS}
                 />
               </div>
@@ -390,7 +390,7 @@ function ApplyFormContent({
                   type="url"
                   value={githubUrl}
                   onChange={(e) => setGithubUrl(e.target.value)}
-                  placeholder="https://github.com/username"
+                  placeholder="Enter GitHub profile URL"
                   className={INPUT_CLASS}
                 />
               </div>

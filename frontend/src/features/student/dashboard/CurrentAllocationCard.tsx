@@ -80,30 +80,39 @@ export function CurrentAllocationCard({ activeAllocation }: { activeAllocation?:
         )}
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-2 pt-3 border-t border-border/50 dark:border-white/[0.08]">
-        <LinkButton
-          href={
-            activeAllocation
-              ? `${ROUTES.student.allocations}/${activeAllocation.id}`
-              : ROUTES.student.internships
-          }
-          variant="outline"
-          size="sm"
-          className="rounded-xl text-xs font-medium dark:border-white/[0.12] dark:bg-white/[0.03]"
-        >
-          View Details
-        </LinkButton>
-        <button
-          type="button"
-          onClick={() => {
-            setContactSuccess(true);
-            setTimeout(() => setContactSuccess(false), 2500);
-          }}
-          className="rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold text-xs py-2 px-3 hover:brightness-110 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-        >
-          <MessageSquareIcon className="size-3.5" />
-          <span>{contactSuccess ? "Sent" : "Message"}</span>
-        </button>
+      <div className="mt-5 pt-3 border-t border-border/50">
+        {activeAllocation ? (
+          <div className="grid grid-cols-2 gap-2">
+            <LinkButton
+              href={`${ROUTES.student.allocations}/${activeAllocation.id}`}
+              variant="outline"
+              size="sm"
+              className="rounded-xl text-xs font-medium"
+            >
+              View Details
+            </LinkButton>
+            <button
+              type="button"
+              onClick={() => {
+                setContactSuccess(true);
+                setTimeout(() => setContactSuccess(false), 2500);
+              }}
+              className="rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold text-xs py-2 px-3 hover:brightness-110 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <MessageSquareIcon className="size-3.5" />
+              <span>{contactSuccess ? "Sent" : "Message"}</span>
+            </button>
+          </div>
+        ) : (
+          <LinkButton
+            href={ROUTES.student.internships}
+            variant="outline"
+            size="sm"
+            className="w-full rounded-xl text-xs font-medium"
+          >
+            Browse Internships
+          </LinkButton>
+        )}
       </div>
     </Card>
   );

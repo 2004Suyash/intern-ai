@@ -28,9 +28,15 @@ const BREAKDOWN_LABELS: Record<string, string> = {
 };
 
 export default function SuitabilityPage() {
-  const { student } = useStudent();
-  const rawResults = mockSuitabilityResults.filter((r) => r.studentId === student?.id);
-  const results = rawResults.length > 0 ? rawResults : mockSuitabilityResults;
+  const { student, suitabilityResults } = useStudent();
+  const isSeedStudent =
+    student.id === "s1" || student.email?.toLowerCase() === "aarav@student.com";
+  const results =
+    suitabilityResults.length > 0
+      ? suitabilityResults
+      : isSeedStudent
+      ? mockSuitabilityResults
+      : [];
   const [selectedTab, setSelectedTab] = useState<string>(results[0]?.id || "");
 
   const topResult =

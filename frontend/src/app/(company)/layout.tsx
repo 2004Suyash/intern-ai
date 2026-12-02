@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { CompanySidebar } from "@/components/company/CompanySidebar";
 import { CompanyTopbar } from "@/components/company/CompanyTopbar";
+import { ROLE_HOME } from "@/lib/permissions";
+import { useAuthStore } from "@/store/authStore";
 
 interface CompanyLayoutProps {
   children: React.ReactNode;
@@ -10,6 +13,14 @@ interface CompanyLayoutProps {
 
 export default function CompanyLayout({ children }: CompanyLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const router = useRouter();
+  const user = useAuthStore((s) => s.user);
+
+  useEffect(() => {
+    if (user && user.role && user.role !== "company") {
+      router.replace(ROLE_HOME[user.role]);
+    }
+  }, [user, router]);
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-background text-foreground">
