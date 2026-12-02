@@ -22,7 +22,6 @@ import {
   QrCodeIcon,
   StarIcon,
   BarChart3Icon,
-  BotIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
@@ -81,13 +80,13 @@ export function StudentSidebar() {
 
   return (
     <aside className="flex h-full w-60 flex-col border-r border-sidebar-border bg-sidebar/95 backdrop-blur-xl transition-all">
-      <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-4">
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
-            <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-widest text-sidebar-foreground/40 font-mono">
+            <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-wider text-sidebar-foreground/45">
               {group.label}
             </p>
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {group.items.map((item) => {
                 const active = pathname === item.href || pathname.startsWith(item.href + "/");
                 return (
@@ -95,16 +94,16 @@ export function StudentSidebar() {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "group flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all duration-200 relative",
+                      "flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors",
                       active
-                        ? "bg-primary/15 text-primary border border-primary/25 shadow-[0_0_15px_var(--theme-glow)] font-bold"
+                        ? "bg-orange-500/12 text-orange-500 border border-orange-500/20 font-semibold"
                         : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
                     )}
                   >
-                    <item.icon className={cn("size-4 shrink-0 transition-transform group-hover:scale-110", active && "text-primary")} />
+                    <item.icon className={cn("size-4 shrink-0", active && "text-orange-500")} />
                     <span className="flex-1 truncate">{item.label}</span>
                     {item.label === "Notifications" && unreadCount > 0 && (
-                      <span className="flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shadow-[0_0_8px_var(--theme-glow)]">
+                      <span className="flex size-4 items-center justify-center rounded-full bg-orange-600 text-[10px] font-semibold text-white">
                         {unreadCount > 9 ? "9+" : unreadCount}
                       </span>
                     )}
@@ -115,26 +114,6 @@ export function StudentSidebar() {
           </div>
         ))}
       </nav>
-
-      {/* AI Career Assistant Widget (Matching Reference Image 2) */}
-      <div className="p-3 border-t border-sidebar-border/50">
-        <Link
-          href={ROUTES.student.recommendations}
-          className="group relative flex items-center gap-3 rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent p-3 shadow-[0_0_20px_var(--theme-glow)] transition-all hover:scale-[1.02] hover:border-primary/60"
-        >
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-[0_0_12px_var(--theme-glow)] group-hover:scale-105 transition-transform">
-            <BotIcon className="size-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold text-foreground group-hover:text-primary transition-colors truncate">
-              AI Career Assistant
-            </p>
-            <p className="text-[10px] text-muted-foreground truncate">
-              Get personalized help
-            </p>
-          </div>
-        </Link>
-      </div>
     </aside>
   );
 }

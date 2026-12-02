@@ -1,6 +1,6 @@
 "use client";
 
-import { BriefcaseIcon, GraduationCapIcon, SettingsIcon, UserIcon } from "lucide-react";
+import { BriefcaseIcon, UserIcon } from "lucide-react";
 import { DashboardTopbar } from "@/components/layout/DashboardTopbar";
 import { useAuth } from "@/hooks/useAuth";
 import { useNotifications } from "@/hooks/useNotifications";
@@ -19,11 +19,9 @@ export function StudentTopbar({ onMenuClick }: StudentTopbarProps) {
     <DashboardTopbar
       onMenuClick={onMenuClick}
       logoHref={ROUTES.student.dashboard}
-      badgeLabel="Student Portal"
-      BadgeIcon={GraduationCapIcon}
       searchItems={STUDENT_SEARCH_ITEMS}
-      searchPlaceholder="Search tools, skills, resume, internships... (e.g. 'skill', 'resume')"
-      searchHeading="Smart Search Results"
+      searchPlaceholder="Search internships, skills, tools..."
+      searchHeading="Search Results"
       searchFallbackHref={ROUTES.student.internships}
       searchFallbackLabel={(q) => `Search all internships matching "${q}"`}
       SearchFallbackIcon={BriefcaseIcon}
@@ -36,7 +34,6 @@ export function StudentTopbar({ onMenuClick }: StudentTopbarProps) {
       showExpandedProfileTrigger
       menuLinks={[
         { label: "My Profile", href: ROUTES.student.profile, icon: UserIcon },
-        { label: "Settings", href: ROUTES.student.settings, icon: SettingsIcon },
       ]}
       onSignOut={signOut}
     />

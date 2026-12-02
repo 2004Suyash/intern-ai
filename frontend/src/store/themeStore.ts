@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 
-export type ThemeMode = "dark" | "light" | "system";
+export type ThemeMode = "dark" | "light";
 export type ThemeColor = "amber" | "blue" | "violet" | "emerald" | "crimson" | "indigo";
 
 export interface ThemeOption {
@@ -94,21 +94,20 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
 
   initTheme: () => {
     if (typeof window === "undefined") return;
-    const savedMode = (localStorage.getItem("internai_theme_mode") as ThemeMode) || "dark";
-    const savedColor = (localStorage.getItem("internai_theme_color") as ThemeColor) || "amber";
-    set({ mode: savedMode, themeColor: savedColor });
-    applyDOMTheme(savedMode, savedColor);
+    const rawMode = localStorage.getItem("internai_theme_mode");
+    const savedMode: ThemeMode = rawMode === "light" ? "light" : "dark";
+    const unifiedColor: ThemeColor = "amber";
+    localStorage.setItem("internai_theme_mode", savedMode);
+    localStorage.setItem("internai_theme_color", unifiedColor);
+    set({ mode: savedMode, themeColor: unifiedColor });
+    applyDOMTheme(savedMode, unifiedColor);
   },
 }));
 
 function applyDOMTheme(mode: ThemeMode, color: ThemeColor) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
-
-  const isDark =
-    mode === "dark" ||
-    (mode === "system" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches);
+  const isDark = mode === "dark";
 
   if (isDark) {
     root.classList.add("dark");

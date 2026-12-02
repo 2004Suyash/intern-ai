@@ -18,16 +18,16 @@ export function TopRecommendationsSection({
     <div>
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <SparklesIcon className="size-4 text-primary" />
-          <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground font-mono">
-            Top AI Recommendations For You
+          <SparklesIcon className="size-4 text-orange-500" />
+          <h3 className="text-sm font-semibold text-foreground">
+            Recommended Internships
           </h3>
         </div>
         <Link
           href={ROUTES.student.recommendations}
-          className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1"
+          className="text-xs font-medium text-orange-500 hover:underline inline-flex items-center gap-1"
         >
-          <span>View All ({recommendations.length})</span>
+          <span>View all ({recommendations.length})</span>
           <ArrowRightIcon className="size-3" />
         </Link>
       </div>
@@ -36,15 +36,15 @@ export function TopRecommendationsSection({
         {recommendations.slice(0, 3).map((rec) => (
           <Card
             key={rec.id}
-            className="rounded-3xl border border-border/80 bg-card/90 p-5 backdrop-blur-xl shadow-sm flex flex-col justify-between hover:border-primary/50 hover:shadow-[0_8px_30px_var(--theme-glow)] transition-all duration-300"
+            className="rounded-2xl border border-border/80 bg-card/90 p-5 shadow-xs flex flex-col justify-between hover:border-orange-500/40 transition-colors dark:border-white/[0.08] dark:bg-[#0d1220]"
           >
             <div>
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-primary">
+                  <span className="text-[11px] font-medium text-orange-500">
                     {rec.companyName}
                   </span>
-                  <h4 className="font-extrabold text-sm text-foreground leading-tight mt-0.5">
+                  <h4 className="font-semibold text-sm text-foreground leading-snug mt-0.5">
                     {rec.internshipTitle}
                   </h4>
                   <p className="text-[11px] text-muted-foreground mt-1 flex items-center gap-1">
@@ -61,15 +61,15 @@ export function TopRecommendationsSection({
                 {rec.matchReasons.slice(0, 3).map((reason) => (
                   <span
                     key={reason}
-                    className="rounded-lg bg-card border border-border/70 px-2 py-0.5 text-[10px] font-medium text-foreground/90 dark:bg-white/[0.04] dark:border-white/10"
+                    className="rounded-md bg-muted/40 border border-border/60 px-2 py-0.5 text-[10px] font-medium text-foreground/85 dark:bg-white/[0.04] dark:border-white/[0.08]"
                   >
                     {reason.split(" ")[0]}
                   </span>
                 ))}
               </div>
 
-              <div className="mt-3 flex items-center justify-between text-xs pt-2 border-t border-border/40 dark:border-white/5">
-                <span className="font-bold text-foreground font-mono flex items-center gap-1">
+              <div className="mt-3 flex items-center justify-between text-xs pt-2.5 border-t border-border/40 dark:border-white/[0.06]">
+                <span className="font-semibold text-foreground tabular-nums flex items-center gap-1">
                   <DollarSignIcon className="size-3 text-emerald-500" />
                   {formatStipendRange(rec.stipendMin, rec.stipendMax)}
                 </span>
@@ -80,12 +80,12 @@ export function TopRecommendationsSection({
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-border/50 dark:border-white/10">
+            <div className="mt-4 pt-3 border-t border-border/50 dark:border-white/[0.08]">
               <LinkButton
                 href={`${ROUTES.student.internships}/${rec.internshipId}`}
-                className="w-full rounded-xl bg-gradient-to-r from-primary to-orange-500 text-white font-bold text-xs py-2 shadow-[0_0_12px_var(--theme-glow)] hover:scale-[1.01] transition-all"
+                className="w-full rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold text-xs py-2 hover:brightness-110 transition-all"
               >
-                <span>Apply Now</span>
+                <span>View &amp; Apply</span>
                 <ArrowRightIcon className="size-3.5 ml-1" />
               </LinkButton>
             </div>

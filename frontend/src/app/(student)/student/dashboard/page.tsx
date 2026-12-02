@@ -13,7 +13,6 @@ import { ReadinessProgressCard } from "@/features/student/dashboard/ReadinessPro
 import { RecentApplicationsCard } from "@/features/student/dashboard/RecentApplicationsCard";
 import { StudentDashboardHero } from "@/features/student/dashboard/StudentDashboardHero";
 import { StudentMetricsOverview } from "@/features/student/dashboard/StudentMetricsOverview";
-import { TopMatchSpotlightCard } from "@/features/student/dashboard/TopMatchSpotlightCard";
 import { TopRecommendationsSection } from "@/features/student/dashboard/TopRecommendationsSection";
 
 export default function StudentDashboardPage() {
@@ -57,11 +56,11 @@ export default function StudentDashboardPage() {
   ];
 
   return (
-    <div className="space-y-6 pb-16 animate-in fade-in duration-300">
+    <div className="space-y-6 pb-12">
       <StudentDashboardHero fullName={student.fullName} />
       <StudentMetricsOverview stats={stats} />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-5 lg:grid-cols-3">
         <CurrentAllocationCard activeAllocation={activeAllocation} />
         <ApplicationStatusCard statusCounts={statusCounts} />
         <ProfileCompletionCard
@@ -70,21 +69,20 @@ export default function StudentDashboardPage() {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-5 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <RecentApplicationsCard applications={applications} />
         </div>
         <div className="lg:col-span-1">
-          <TopMatchSpotlightCard topMatchScore={stats.topMatchScore} />
+          <DashboardNotificationsCard notifications={notifications} />
         </div>
       </div>
 
       <TopRecommendationsSection recommendations={recommendations} />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-5 lg:grid-cols-2">
         <ReadinessProgressCard readiness={readiness} />
         <AiAnalysisToolsCard />
-        <DashboardNotificationsCard notifications={notifications} />
       </div>
     </div>
   );

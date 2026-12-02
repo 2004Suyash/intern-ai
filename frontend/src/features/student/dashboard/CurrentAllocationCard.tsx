@@ -13,15 +13,15 @@ export function CurrentAllocationCard({ activeAllocation }: { activeAllocation?:
   const [contactSuccess, setContactSuccess] = useState(false);
 
   return (
-    <Card className="rounded-3xl border border-border/80 bg-card/90 p-6 backdrop-blur-xl shadow-sm flex flex-col justify-between">
+    <Card className="rounded-2xl border border-border/80 bg-card/90 p-5 shadow-xs flex flex-col justify-between dark:border-white/[0.08] dark:bg-[#0d1220]">
       <div>
-        <div className="flex items-center justify-between border-b border-border/60 pb-3 dark:border-white/10">
+        <div className="flex items-center justify-between border-b border-border/60 pb-3 dark:border-white/[0.08]">
           <div className="flex items-center gap-2">
-            <BriefcaseIcon className="size-4 text-primary" />
-            <h3 className="text-sm font-bold text-foreground">Current Allocation</h3>
+            <BriefcaseIcon className="size-4 text-orange-500" />
+            <h3 className="text-sm font-semibold text-foreground">Current Allocation</h3>
           </div>
-          <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-500 dark:text-emerald-400">
-            Allocated
+          <span className="rounded-md bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 text-[11px] font-medium text-emerald-500 dark:text-emerald-400">
+            Active
           </span>
         </div>
 
@@ -29,10 +29,10 @@ export function CurrentAllocationCard({ activeAllocation }: { activeAllocation?:
           <div className="mt-4 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h4 className="font-extrabold text-foreground text-base tracking-tight">
+                <h4 className="font-semibold text-foreground text-sm tracking-tight">
                   {activeAllocation.internshipTitle}
                 </h4>
-                <p className="text-xs font-semibold text-primary mt-0.5">
+                <p className="text-xs font-medium text-orange-500 mt-0.5">
                   {activeAllocation.companyName}
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
@@ -48,7 +48,7 @@ export function CurrentAllocationCard({ activeAllocation }: { activeAllocation?:
               </div>
               <div className="shrink-0 flex flex-col items-center">
                 <ScoreCircle score={activeAllocation.matchScore} size="sm" />
-                <span className="text-[10px] font-mono text-muted-foreground mt-0.5">Match</span>
+                <span className="text-[10px] text-muted-foreground mt-0.5">Match</span>
               </div>
             </div>
 
@@ -61,9 +61,9 @@ export function CurrentAllocationCard({ activeAllocation }: { activeAllocation?:
                 <div key={item.label}>
                   <div className="flex justify-between text-xs font-medium mb-1">
                     <span className="text-muted-foreground">{item.label}</span>
-                    <span className="font-bold text-foreground">{item.value}%</span>
+                    <span className="font-semibold text-foreground tabular-nums">{item.value}%</span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-muted/60 overflow-hidden dark:bg-white/[0.06]">
+                  <div className="h-1.5 w-full rounded-full bg-muted/60 overflow-hidden dark:bg-white/[0.06]">
                     <div
                       className="h-full rounded-full bg-emerald-500 transition-all duration-500"
                       style={{ width: `${item.value}%` }}
@@ -75,12 +75,12 @@ export function CurrentAllocationCard({ activeAllocation }: { activeAllocation?:
           </div>
         ) : (
           <div className="py-8 text-center text-xs text-muted-foreground">
-            No active allocation yet. Continue applying!
+            No active allocation yet.
           </div>
         )}
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-2 pt-3 border-t border-border/50 dark:border-white/10">
+      <div className="mt-5 grid grid-cols-2 gap-2 pt-3 border-t border-border/50 dark:border-white/[0.08]">
         <LinkButton
           href={
             activeAllocation
@@ -89,9 +89,9 @@ export function CurrentAllocationCard({ activeAllocation }: { activeAllocation?:
           }
           variant="outline"
           size="sm"
-          className="rounded-xl text-xs font-bold"
+          className="rounded-xl text-xs font-medium dark:border-white/[0.12] dark:bg-white/[0.03]"
         >
-          View Full Details
+          View Details
         </LinkButton>
         <button
           type="button"
@@ -99,10 +99,10 @@ export function CurrentAllocationCard({ activeAllocation }: { activeAllocation?:
             setContactSuccess(true);
             setTimeout(() => setContactSuccess(false), 2500);
           }}
-          className="rounded-xl bg-gradient-to-r from-primary to-orange-500 text-white font-bold text-xs py-2 px-3 shadow-[0_0_12px_var(--theme-glow)] transition-all hover:scale-[1.02] flex items-center justify-center gap-1.5 cursor-pointer"
+          className="rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold text-xs py-2 px-3 hover:brightness-110 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <MessageSquareIcon className="size-3.5" />
-          <span>{contactSuccess ? "Message Sent!" : "Contact Supervisor"}</span>
+          <span>{contactSuccess ? "Sent" : "Message"}</span>
         </button>
       </div>
     </Card>

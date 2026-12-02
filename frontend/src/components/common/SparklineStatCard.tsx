@@ -30,36 +30,36 @@ export function SparklineStatCard({
 }: SparklineStatCardProps) {
   return (
     <Link href={href} className="block group">
-      <Card className="relative overflow-hidden rounded-2xl border border-border/80 bg-card/90 p-5 shadow-sm transition-all duration-300 hover:border-primary/50 hover:shadow-[0_8px_30px_var(--theme-glow)] hover:-translate-y-1">
+      <Card className="relative overflow-hidden rounded-2xl border border-border/80 bg-card/90 p-5 shadow-xs transition-colors hover:border-orange-500/40 dark:border-white/[0.08] dark:bg-[#0d1220]">
         <div className="flex items-start justify-between gap-3">
           <div
             className={cn(
-              "flex size-11 items-center justify-center rounded-2xl border",
+              "flex size-10 items-center justify-center rounded-xl border",
               iconContainerClass
             )}
           >
-            <Icon className="size-5" />
+            <Icon className="size-4.5" />
           </div>
-          <div className="w-24 h-9">
-            <svg viewBox="0 0 100 32" className={cn("w-full h-full fill-none stroke-2", strokeClass)}>
+          <div className="w-20 h-8">
+            <svg viewBox="0 0 100 32" className={cn("w-full h-full fill-none stroke-[1.75]", strokeClass)}>
               <path d={sparklinePath} strokeLinecap="round" />
             </svg>
           </div>
         </div>
 
-        <div className="mt-3 flex items-baseline justify-between">
+        <div className="mt-3.5 flex items-baseline justify-between gap-2">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground font-mono">
+            <p className="text-xs font-medium text-muted-foreground">
               {title}
             </p>
-            <p className="text-3xl font-black tabular-nums tracking-tight text-foreground">
+            <p className="mt-0.5 text-2xl font-bold tabular-nums tracking-tight text-foreground">
               {value}
             </p>
           </div>
           {trendText && (
             <span
               className={cn(
-                "text-xs font-bold flex items-center gap-0.5",
+                "text-[11px] font-medium",
                 trendPositive
                   ? "text-emerald-500 dark:text-emerald-400"
                   : "text-muted-foreground"

@@ -18,12 +18,12 @@ interface ProfileCompletionCardProps {
 
 export function ProfileCompletionCard({ profileCompletion, steps }: ProfileCompletionCardProps) {
   return (
-    <Card className="rounded-3xl border border-border/80 bg-card/90 p-6 backdrop-blur-xl shadow-sm flex flex-col justify-between">
+    <Card className="rounded-2xl border border-border/80 bg-card/90 p-5 shadow-xs flex flex-col justify-between dark:border-white/[0.08] dark:bg-[#0d1220]">
       <div>
-        <div className="flex items-center justify-between border-b border-border/60 pb-3 dark:border-white/10">
+        <div className="flex items-center justify-between border-b border-border/60 pb-3 dark:border-white/[0.08]">
           <div className="flex items-center gap-2">
-            <TargetIcon className="size-4 text-primary" />
-            <h3 className="text-sm font-bold text-foreground">Profile Completion</h3>
+            <TargetIcon className="size-4 text-orange-500" />
+            <h3 className="text-sm font-semibold text-foreground">Profile Completion</h3>
           </div>
         </div>
 
@@ -36,24 +36,24 @@ export function ProfileCompletionCard({ profileCompletion, steps }: ProfileCompl
                 r="40"
                 fill="transparent"
                 stroke="currentColor"
-                strokeWidth="10"
-                className="text-muted/40 dark:text-white/[0.04]"
+                strokeWidth="9"
+                className="text-muted/40 dark:text-white/[0.05]"
               />
               <circle
                 cx="50"
                 cy="50"
                 r="40"
                 fill="transparent"
-                stroke="var(--theme-color, #ea580c)"
-                strokeWidth="10"
+                stroke="#f97316"
+                strokeWidth="9"
                 strokeDasharray="251.2"
                 strokeDashoffset={251.2 * (1 - profileCompletion / 100)}
                 strokeLinecap="round"
-                className="transition-all duration-1000"
+                className="transition-all duration-700"
               />
             </svg>
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-xl font-black text-foreground tabular-nums">
+              <span className="text-lg font-bold text-foreground tabular-nums">
                 {profileCompletion}%
               </span>
             </div>
@@ -81,12 +81,12 @@ export function ProfileCompletionCard({ profileCompletion, steps }: ProfileCompl
         </div>
       </div>
 
-      <div className="mt-5 pt-3 border-t border-border/50 dark:border-white/10">
+      <div className="mt-5 pt-3 border-t border-border/50 dark:border-white/[0.08]">
         <LinkButton
           href={ROUTES.student.profile}
-          className="w-full rounded-xl bg-gradient-to-r from-primary to-orange-500 text-white font-bold text-xs py-2 shadow-[0_0_15px_var(--theme-glow)] hover:scale-[1.01] transition-all"
+          className="w-full rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold text-xs py-2 hover:brightness-110 transition-all"
         >
-          <span>Complete Profile</span>
+          <span>Update Profile</span>
           <ArrowRightIcon className="size-3.5 ml-1" />
         </LinkButton>
       </div>
