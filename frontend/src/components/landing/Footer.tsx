@@ -25,16 +25,16 @@ const FOOTER_LINKS = {
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/[0.08] bg-[#05070c] text-white">
+    <footer className="border-t border-border bg-muted/40 text-foreground dark:border-white/[0.08] dark:bg-[#05070c] dark:text-white">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-1">
             <Logo href="/" />
-            <p className="mt-3 text-xs text-slate-400 leading-relaxed max-w-xs">
+            <p className="mt-3 text-xs text-muted-foreground leading-relaxed max-w-xs dark:text-slate-400">
               {APP_DESCRIPTION}
             </p>
-            <p className="mt-2 text-[11px] text-orange-400 font-mono">
+            <p className="mt-2 text-[11px] text-orange-600 dark:text-orange-400 font-mono">
               {SCHEME_NAME} · {SCHEME_CODE}
             </p>
           </div>
@@ -42,7 +42,7 @@ export function Footer() {
           {/* Link groups */}
           {Object.entries(FOOTER_LINKS).map(([group, links]) => (
             <div key={group}>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-200">
+              <p className="text-xs font-bold uppercase tracking-wider text-foreground dark:text-slate-200">
                 {group}
               </p>
               <ul className="mt-3 space-y-2">
@@ -50,7 +50,7 @@ export function Footer() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-xs text-slate-400 transition-colors hover:text-orange-400"
+                      className="text-xs text-muted-foreground transition-colors hover:text-orange-600 dark:text-slate-400 dark:hover:text-orange-400"
                     >
                       {link.label}
                     </Link>
@@ -61,13 +61,13 @@ export function Footer() {
           ))}
         </div>
 
-        <Separator className="my-8 bg-white/10" />
+        <Separator className="my-8 bg-border dark:bg-white/10" />
 
-        <div className="flex flex-col items-center justify-between gap-3 sm:flex-row text-xs text-slate-400">
+        <div className="flex flex-col items-center justify-between gap-3 sm:flex-row text-xs text-muted-foreground dark:text-slate-400">
           <p>
             © {new Date().getFullYear()} InternAI. Built for Smart India Hackathon 2025.
           </p>
-          <p className="text-orange-400 font-medium">
+          <p className="text-orange-600 dark:text-orange-400 font-medium">
             Government of India – PM Internship Scheme (SIH25033)
           </p>
         </div>

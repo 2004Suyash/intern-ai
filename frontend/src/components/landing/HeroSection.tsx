@@ -6,7 +6,7 @@ import { ROUTES, SCHEME_CODE } from "@/lib/constants";
 
 export function HeroSection() {
   return (
-    <section id="top" className="relative overflow-hidden bg-[#07090e] text-white pt-16 pb-24 lg:pt-20 lg:pb-32 border-b border-white/[0.06]">
+    <section id="top" className="relative overflow-hidden bg-background text-foreground pt-16 pb-24 lg:pt-20 lg:pb-32 border-b border-border dark:bg-[#07090e] dark:text-white dark:border-white/[0.06]">
       {/* Radiant Solar Amber Aura Background (Matching Screenshot 1) */}
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         {/* Large Warm Amber Glow on the Right Side */}
@@ -41,21 +41,21 @@ export function HeroSection() {
           <div className="lg:col-span-7 space-y-6">
             
             {/* Pill Badge */}
-            <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3.5 py-1.5 text-xs font-semibold text-orange-400 backdrop-blur-md shadow-[0_0_15px_rgba(249,115,22,0.15)]">
-              <SparklesIcon className="size-3.5 text-orange-400 animate-pulse" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3.5 py-1.5 text-xs font-semibold text-orange-600 dark:text-orange-400 backdrop-blur-md shadow-[0_0_15px_rgba(249,115,22,0.15)]">
+              <SparklesIcon className="size-3.5 text-orange-500 dark:text-orange-400 animate-pulse" />
               <span>{SCHEME_CODE} · AI Smart Allocation Engine</span>
             </div>
 
             {/* Main Headline (Matching Screenshot 1 Typography) */}
-            <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl xl:text-[68px] leading-[1.08]">
+            <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl xl:text-[68px] leading-[1.08] dark:text-white">
               Where future leaders <br />
-              <span className="bg-gradient-to-r from-orange-400 via-amber-300 to-yellow-500 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-orange-600 via-amber-500 to-orange-500 dark:from-orange-400 dark:via-amber-300 dark:to-yellow-500 bg-clip-text text-transparent">
                 go to grow
               </span>
             </h1>
 
             {/* Subtitle */}
-            <p className="max-w-xl text-base sm:text-lg text-slate-300/90 leading-relaxed font-normal">
+            <p className="max-w-xl text-base sm:text-lg text-muted-foreground dark:text-slate-300/90 leading-relaxed font-normal">
               Unite students, companies, and institutions on one AI-powered customer platform that
               delivers intelligent matching, transparent quotas, and results fast.
             </p>
@@ -64,7 +64,7 @@ export function HeroSection() {
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
                 href={ROUTES.register}
-                className="group relative inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-7 py-3.5 text-sm font-bold text-white shadow-[0_0_28px_rgba(249,115,22,0.5)] transition-all duration-300 hover:shadow-[0_0_40px_rgba(249,115,22,0.7)] hover:scale-[1.02] active:scale-[0.98]"
+                className="group relative inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-7 py-3.5 text-sm font-bold text-white shadow-[0_0_28px_rgba(249,115,22,0.4)] transition-all duration-300 hover:shadow-[0_0_40px_rgba(249,115,22,0.65)] hover:scale-[1.02] active:scale-[0.98]"
               >
                 <span>Try InternAI for free</span>
                 <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-1" />
@@ -72,25 +72,25 @@ export function HeroSection() {
 
               <Link
                 href={ROUTES.login}
-                className="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-semibold text-slate-200 backdrop-blur-md transition-all hover:border-white/30 hover:bg-white/10 hover:text-white"
+                className="inline-flex items-center justify-center rounded-xl border border-border bg-card/80 px-6 py-3.5 text-sm font-semibold text-foreground backdrop-blur-md transition-all hover:bg-muted dark:border-white/15 dark:bg-white/5 dark:text-slate-200 dark:hover:border-white/30 dark:hover:bg-white/10 dark:hover:text-white"
               >
                 Sign In to Portal
               </Link>
             </div>
 
             {/* Quick Trust Highlights */}
-            <div className="grid grid-cols-3 gap-3 pt-6 border-t border-white/10 max-w-lg">
+            <div className="grid grid-cols-3 gap-3 pt-6 border-t border-border max-w-lg dark:border-white/10">
               <div>
-                <p className="text-2xl font-black text-white tracking-tight">10,000+</p>
-                <p className="text-xs text-slate-400">Students Matched</p>
+                <p className="text-2xl font-black text-foreground tracking-tight dark:text-white">10,000+</p>
+                <p className="text-xs text-muted-foreground dark:text-slate-400">Students Matched</p>
               </div>
               <div>
-                <p className="text-2xl font-black text-orange-400 tracking-tight">95%+</p>
-                <p className="text-xs text-slate-400">Allocation Accuracy</p>
+                <p className="text-2xl font-black text-orange-600 dark:text-orange-400 tracking-tight">95%+</p>
+                <p className="text-xs text-muted-foreground dark:text-slate-400">Allocation Accuracy</p>
               </div>
               <div>
-                <p className="text-2xl font-black text-white tracking-tight">500+</p>
-                <p className="text-xs text-slate-400">Partner Companies</p>
+                <p className="text-2xl font-black text-foreground tracking-tight dark:text-white">500+</p>
+                <p className="text-xs text-muted-foreground dark:text-slate-400">Partner Companies</p>
               </div>
             </div>
 
@@ -108,27 +108,27 @@ export function HeroSection() {
             />
 
             {/* Cyber AI Head Graphic Card Container */}
-            <div className="relative w-full max-w-[420px] rounded-3xl border border-white/10 bg-[#0c101a]/70 p-6 backdrop-blur-2xl shadow-[0_25px_70px_rgba(0,0,0,0.65)] overflow-hidden group">
+            <div className="relative w-full max-w-[420px] rounded-3xl border border-border bg-card/90 p-6 backdrop-blur-2xl shadow-xl dark:border-white/10 dark:bg-[#0c101a]/70 dark:shadow-[0_25px_70px_rgba(0,0,0,0.65)] overflow-hidden group">
               
               {/* Inner glowing corner flare */}
-              <div className="pointer-events-none absolute -top-10 -right-10 size-40 rounded-full bg-orange-500/30 blur-2xl" />
+              <div className="pointer-events-none absolute -top-10 -right-10 size-40 rounded-full bg-orange-500/20 dark:bg-orange-500/30 blur-2xl" />
               
               {/* Top Card Bar */}
-              <div className="flex items-center justify-between pb-4 border-b border-white/10">
+              <div className="flex items-center justify-between pb-4 border-b border-border dark:border-white/10">
                 <div className="flex items-center gap-2">
-                  <span className="size-2 rounded-full bg-emerald-400 animate-ping" />
-                  <span className="size-2 rounded-full bg-emerald-400 -ml-4" />
-                  <span className="text-xs font-mono uppercase tracking-wider text-slate-300">
+                  <span className="size-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-ping" />
+                  <span className="size-2 rounded-full bg-emerald-500 dark:bg-emerald-400 -ml-4" />
+                  <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground dark:text-slate-300">
                     Live Neural Engine
                   </span>
                 </div>
-                <span className="rounded-full bg-orange-500/20 px-2 py-0.5 text-[10px] font-bold text-orange-400 border border-orange-500/30">
+                <span className="rounded-full bg-orange-500/15 dark:bg-orange-500/20 px-2 py-0.5 text-[10px] font-bold text-orange-600 dark:text-orange-400 border border-orange-500/30">
                   SIH25033
                 </span>
               </div>
 
-              {/* Glowing 3D Cybernetic Head Illustration */}
-              <div className="relative flex items-center justify-center py-6">
+              {/* Glowing 3D Cybernetic Head Illustration (dark viewport preserves neon glow in both themes) */}
+              <div className="relative my-4 flex items-center justify-center rounded-2xl border border-border/60 bg-[#090d18] py-4 dark:border-transparent dark:bg-transparent dark:py-6">
                 
                 {/* SVG Cybernetic AI Head with glowing orange-gold wireframe lattice */}
                 <div className="relative size-[260px] flex items-center justify-center">
@@ -204,20 +204,20 @@ export function HeroSection() {
 
               {/* Floating Badges inside Card */}
               <div className="space-y-2 pt-2">
-                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs backdrop-blur-md">
+                <div className="flex items-center justify-between rounded-xl border border-border bg-muted/60 px-3 py-2 text-xs backdrop-blur-md dark:border-white/10 dark:bg-white/5">
                   <div className="flex items-center gap-2">
-                    <CpuIcon className="size-3.5 text-orange-400" />
-                    <span className="text-slate-300">Smart Allocation Engine</span>
+                    <CpuIcon className="size-3.5 text-orange-600 dark:text-orange-400" />
+                    <span className="text-foreground/85 dark:text-slate-300">Smart Allocation Engine</span>
                   </div>
-                  <span className="font-mono font-bold text-orange-400">98.4% Matched</span>
+                  <span className="font-mono font-bold text-orange-600 dark:text-orange-400">98.4% Matched</span>
                 </div>
 
-                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs backdrop-blur-md">
+                <div className="flex items-center justify-between rounded-xl border border-border bg-muted/60 px-3 py-2 text-xs backdrop-blur-md dark:border-white/10 dark:bg-white/5">
                   <div className="flex items-center gap-2">
-                    <ShieldCheckIcon className="size-3.5 text-emerald-400" />
-                    <span className="text-slate-300">Bias & Quota Constraints</span>
+                    <ShieldCheckIcon className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <span className="text-foreground/85 dark:text-slate-300">Bias & Quota Constraints</span>
                   </div>
-                  <span className="font-mono font-bold text-emerald-400">100% Fair</span>
+                  <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">100% Fair</span>
                 </div>
               </div>
 

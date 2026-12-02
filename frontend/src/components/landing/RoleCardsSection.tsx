@@ -55,18 +55,18 @@ const ROLES = [
 
 export function RoleCardsSection() {
   return (
-    <section id="portals" className="relative bg-[#07090e] py-24 sm:py-32 border-b border-white/[0.06] text-white">
+    <section id="portals" className="relative bg-background py-24 sm:py-32 border-b border-border text-foreground dark:bg-[#07090e] dark:border-white/[0.06] dark:text-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold uppercase tracking-wider text-orange-400">
+          <p className="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">
             Portals & Access
           </p>
-          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl dark:text-white">
             One platform, three dedicated portals
           </h2>
-          <p className="mt-3 text-sm text-slate-400">
+          <p className="mt-3 text-sm text-muted-foreground dark:text-slate-400">
             Tailored interfaces engineered for each stakeholder in the PM Internship ecosystem.
           </p>
         </div>
@@ -76,7 +76,7 @@ export function RoleCardsSection() {
           {ROLES.map((role) => (
             <div
               key={role.title}
-              className={`flex flex-col justify-between rounded-3xl border border-white/10 bg-[#0c101c]/80 p-7 backdrop-blur-xl transition-all duration-300 ${role.borderAccent}`}
+              className={`flex flex-col justify-between rounded-3xl border border-border bg-card/90 p-7 backdrop-blur-xl shadow-sm transition-all duration-300 dark:border-white/10 dark:bg-[#0c101c]/80 dark:shadow-none ${role.borderAccent}`}
             >
               <div>
                 <div
@@ -84,17 +84,17 @@ export function RoleCardsSection() {
                 >
                   <role.icon className="size-6" />
                 </div>
-                <h3 className="text-xl font-bold text-white tracking-tight">
+                <h3 className="text-xl font-bold text-foreground tracking-tight dark:text-white">
                   {role.title}
                 </h3>
-                <p className="mt-2.5 text-sm text-slate-400 leading-relaxed">
+                <p className="mt-2.5 text-sm text-muted-foreground leading-relaxed dark:text-slate-400">
                   {role.description}
                 </p>
                 
-                <ul className="mt-5 space-y-2 border-t border-white/10 pt-4">
+                <ul className="mt-5 space-y-2 border-t border-border pt-4 dark:border-white/10">
                   {role.highlights.map((item) => (
-                    <li key={item} className="flex items-center gap-2 text-xs text-slate-300">
-                      <span className="size-1.5 shrink-0 rounded-full bg-orange-400" />
+                    <li key={item} className="flex items-center gap-2 text-xs text-foreground/85 dark:text-slate-300">
+                      <span className="size-1.5 shrink-0 rounded-full bg-orange-500 dark:bg-orange-400" />
                       {item}
                     </li>
                   ))}
@@ -104,7 +104,7 @@ export function RoleCardsSection() {
               <div className="mt-8 pt-4">
                 <Link
                   href={role.href}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 py-2.5 text-xs font-bold text-white transition-all hover:bg-white/10 hover:border-white/30"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-muted/60 py-2.5 text-xs font-bold text-foreground transition-all hover:bg-muted dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:bg-white/10 dark:hover:border-white/30"
                 >
                   <span>{role.cta}</span>
                   <ArrowRightIcon className="size-3.5" />

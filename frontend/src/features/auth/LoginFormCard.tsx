@@ -27,6 +27,7 @@ import { ROLE_HOME } from "@/lib/permissions";
 import { loginSchema, type LoginFormData } from "@/lib/validations";
 import { loginService } from "@/services/authService";
 import { useAuthStore } from "@/store/authStore";
+import { useThemeStore } from "@/store/themeStore";
 import type { UserRole } from "@/types/user";
 
 const ROLES: { value: UserRole; label: string; icon: ElementType }[] = [
@@ -38,6 +39,7 @@ const ROLES: { value: UserRole; label: string; icon: ElementType }[] = [
 export function LoginFormCard() {
   const router = useRouter();
   const login = useAuthStore((s) => s.login);
+  const mode = useThemeStore((s) => s.mode);
 
   const [showPw, setShowPw] = useState(false);
   const [serverErr, setServerErr] = useState("");
@@ -80,19 +82,21 @@ export function LoginFormCard() {
 
   return (
     <section className="w-full max-w-[420px]">
-      <div className="rounded-2xl border border-white/[0.10] bg-gradient-to-b from-[#111625]/95 to-[#0b0e18]/95 p-7 sm:p-8 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-xl">
+      <div className="rounded-2xl border border-border bg-card p-7 sm:p-8 shadow-xl dark:border-white/[0.10] dark:bg-gradient-to-b dark:from-[#111625]/95 dark:to-[#0b0e18]/95 dark:shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-xl">
         <div className="mb-5 flex items-center gap-2.5 lg:hidden">
           <div className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xs">
             <GraduationCapIcon size={18} />
           </div>
-          <span className="text-lg font-bold tracking-tight text-white">
-            Intern<span className="text-orange-400">AI</span>
+          <span className="text-lg font-bold tracking-tight text-foreground dark:text-white">
+            Intern<span className="text-orange-500 dark:text-orange-400">AI</span>
           </span>
         </div>
 
-        <h1 className="text-xl font-bold tracking-tight text-white">Sign in</h1>
+        <h1 className="text-xl font-bold tracking-tight text-foreground dark:text-white">
+          Sign in
+        </h1>
 
-        <div className="mt-4 grid grid-cols-3 rounded-xl border border-white/[0.08] bg-[#080b13] p-1">
+        <div className="mt-4 grid grid-cols-3 rounded-xl border border-border bg-muted/60 p-1 dark:border-white/[0.08] dark:bg-[#080b13]">
           {ROLES.map((r) => {
             const isSelected = selectedRole === r.value;
             return (
@@ -103,7 +107,7 @@ export function LoginFormCard() {
                 className={`h-9 rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold transition-all cursor-pointer ${
                   isSelected
                     ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-[0_2px_12px_rgba(249,115,22,0.35)]"
-                    : "text-slate-400 hover:text-slate-200"
+                    : "text-muted-foreground hover:text-foreground dark:text-slate-400 dark:hover:text-slate-200"
                 }`}
               >
                 <r.icon size={14} />
@@ -118,7 +122,7 @@ export function LoginFormCard() {
             role={selectedRole}
             actionType="login"
             dividerText="or"
-            variant="dark"
+            variant={mode === "dark" ? "dark" : "light"}
             onError={(err) => setServerErr(err)}
           />
         </div>
@@ -127,29 +131,37 @@ export function LoginFormCard() {
           <input type="hidden" value={selectedRole} {...register("role")} />
 
           <div>
-            <Label className="mb-1.5 block text-xs font-medium text-slate-300">Email</Label>
+            <Label className="mb-1.5 block text-xs font-medium text-foreground/80 dark:text-slate-300">
+              Email
+            </Label>
             <div className="relative">
               <MailIcon
                 size={15}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground dark:text-slate-500"
               />
               <Input
                 type="email"
                 placeholder="name@example.com"
                 autoComplete="email"
-                className="h-10.5 rounded-xl border border-slate-700/80 dark:border-slate-700/80 bg-[#080b13] dark:bg-[#080b13] pl-10 pr-3.5 text-xs text-slate-100 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-500 hover:border-slate-500 focus-visible:border-orange-500 dark:focus-visible:border-orange-500 focus-visible:ring-2 focus-visible:ring-orange-500/25"
+                className="h-10.5 rounded-xl border border-border bg-background pl-10 pr-3.5 text-xs text-foreground placeholder:text-muted-foreground hover:border-foreground/30 focus-visible:border-orange-500 focus-visible:ring-2 focus-visible:ring-orange-500/25 dark:border-slate-700/80 dark:bg-[#080b13] dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-500"
                 {...register("email")}
               />
             </div>
-            {errors.email && <p className="mt-1 text-xs text-rose-400">{errors.email.message}</p>}
+            {errors.email && (
+              <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                {errors.email.message}
+              </p>
+            )}
           </div>
 
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <Label className="text-xs font-medium text-slate-300">Password</Label>
+              <Label className="text-xs font-medium text-foreground/80 dark:text-slate-300">
+                Password
+              </Label>
               <Link
                 href={ROUTES.forgotPassword}
-                className="text-xs font-medium text-orange-400 hover:text-orange-300 hover:underline"
+                className="text-xs font-medium text-orange-600 hover:text-orange-500 dark:text-orange-400 dark:hover:text-orange-300 hover:underline"
               >
                 Forgot?
               </Link>
@@ -158,31 +170,33 @@ export function LoginFormCard() {
             <div className="relative">
               <LockKeyholeIcon
                 size={15}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground dark:text-slate-500"
               />
               <Input
                 type={showPw ? "text" : "password"}
                 placeholder="Enter password"
                 autoComplete="current-password"
-                className="h-10.5 rounded-xl border border-slate-700/80 dark:border-slate-700/80 bg-[#080b13] dark:bg-[#080b13] pl-10 pr-10 text-xs text-slate-100 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-500 hover:border-slate-500 focus-visible:border-orange-500 dark:focus-visible:border-orange-500 focus-visible:ring-2 focus-visible:ring-orange-500/25"
+                className="h-10.5 rounded-xl border border-border bg-background pl-10 pr-10 text-xs text-foreground placeholder:text-muted-foreground hover:border-foreground/30 focus-visible:border-orange-500 focus-visible:ring-2 focus-visible:ring-orange-500/25 dark:border-slate-700/80 dark:bg-[#080b13] dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-500"
                 {...register("password")}
               />
               <button
                 type="button"
                 onClick={() => setShowPw(!showPw)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-200 cursor-pointer"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground dark:text-slate-500 dark:hover:text-slate-200 cursor-pointer"
                 aria-label={showPw ? "Hide password" : "Show password"}
               >
                 {showPw ? <EyeOffIcon size={15} /> : <EyeIcon size={15} />}
               </button>
             </div>
             {errors.password && (
-              <p className="mt-1 text-xs text-rose-400">{errors.password.message}</p>
+              <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                {errors.password.message}
+              </p>
             )}
           </div>
 
           {serverErr && (
-            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
               {serverErr}
             </div>
           )}
@@ -203,9 +217,12 @@ export function LoginFormCard() {
           </Button>
         </form>
 
-        <div className="mt-4 text-center text-xs text-slate-400">
+        <div className="mt-4 text-center text-xs text-muted-foreground dark:text-slate-400">
           No account?{" "}
-          <Link href={ROUTES.register} className="font-semibold text-orange-400 hover:text-orange-300 hover:underline">
+          <Link
+            href={ROUTES.register}
+            className="font-semibold text-orange-600 hover:text-orange-500 dark:text-orange-400 dark:hover:text-orange-300 hover:underline"
+          >
             Create one
           </Link>
         </div>

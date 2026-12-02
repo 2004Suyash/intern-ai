@@ -5,7 +5,7 @@ import { ROUTES } from "@/lib/constants";
 
 export function AIAgentsSection() {
   return (
-    <section id="agents" className="relative bg-[#07090e] py-24 sm:py-32 border-b border-white/[0.06] overflow-hidden">
+    <section id="agents" className="relative bg-background py-24 sm:py-32 border-b border-border overflow-hidden dark:bg-[#07090e] dark:border-white/[0.06]">
       
       {/* Background ambient glow */}
       <div className="pointer-events-none absolute inset-0 -z-10">
@@ -15,35 +15,35 @@ export function AIAgentsSection() {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         
-        {/* Container Card (Exact Match to Screenshot 3 Dark Glass Container) */}
-        <div className="rounded-3xl border border-white/10 bg-[#0c101c]/80 p-8 sm:p-12 lg:p-16 backdrop-blur-2xl shadow-[0_20px_70px_rgba(0,0,0,0.5)]">
+        {/* Container Card */}
+        <div className="rounded-3xl border border-border bg-card/95 p-8 sm:p-12 lg:p-16 backdrop-blur-2xl shadow-xl dark:border-white/10 dark:bg-[#0c101c]/80 dark:shadow-[0_20px_70px_rgba(0,0,0,0.5)]">
           
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             
-            {/* Left Column: Text, Glowing Bullets, White Pill Button */}
+            {/* Left Column: Text, Glowing Bullets, Action Button */}
             <div className="lg:col-span-6 space-y-6">
               
-              <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl leading-tight">
+              <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl lg:text-5xl leading-tight dark:text-white">
                 Built-in AI agents that <br />
                 work for you 24/7.
               </h2>
 
-              <p className="text-base sm:text-lg text-slate-400 leading-relaxed">
+              <p className="text-base sm:text-lg text-muted-foreground leading-relaxed dark:text-slate-400">
                 InternAI Agents are your always-on teammates. They resolve over 95% of allocation decisions, eligibility screening, and skill verifications automatically.
               </p>
 
-              {/* Glowing Bullets (Exact Match to Screenshot 3) */}
+              {/* Glowing Bullets */}
               <div className="space-y-5 pt-3">
                 
                 {/* Bullet 1: Blue */}
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="size-2 rounded-full bg-blue-500 shadow-[0_0_10px_#3b82f6]" />
-                    <h4 className="text-base font-bold text-blue-400">
+                    <h4 className="text-base font-bold text-blue-600 dark:text-blue-400">
                       Candidate Matching Agent
                     </h4>
                   </div>
-                  <p className="pl-4 text-sm text-slate-400">
+                  <p className="pl-4 text-sm text-muted-foreground dark:text-slate-400">
                     Get instant semantic scoring and multi-factor evaluation of every applicant in real time.
                   </p>
                 </div>
@@ -52,11 +52,11 @@ export function AIAgentsSection() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="size-2 rounded-full bg-orange-500 shadow-[0_0_10px_#f97316]" />
-                    <h4 className="text-base font-bold text-orange-400">
+                    <h4 className="text-base font-bold text-orange-600 dark:text-orange-400">
                       Smart Allocation Agent
                     </h4>
                   </div>
-                  <p className="pl-4 text-sm text-slate-400">
+                  <p className="pl-4 text-sm text-muted-foreground dark:text-slate-400">
                     Rule-based seat allocation enforcing reservation quotas, merit tie-breaking, and zero manual bias.
                   </p>
                 </div>
@@ -65,22 +65,22 @@ export function AIAgentsSection() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="size-2 rounded-full bg-pink-500 shadow-[0_0_10px_#ec4899]" />
-                    <h4 className="text-base font-bold text-pink-400">
+                    <h4 className="text-base font-bold text-pink-600 dark:text-pink-400">
                       Readiness & Career Roadmap Agent
                     </h4>
                   </div>
-                  <p className="pl-4 text-sm text-slate-400">
+                  <p className="pl-4 text-sm text-muted-foreground dark:text-slate-400">
                     Personalized skill gap milestones, &apos;What-If&apos; profile simulation, and automated learning pathways.
                   </p>
                 </div>
 
               </div>
 
-              {/* White Pill Button (Exact Match to Screenshot 3 "Content Agent" button) */}
+              {/* Pill Button */}
               <div className="pt-4">
                 <Link
                   href={ROUTES.register}
-                  className="inline-flex items-center justify-center rounded-xl bg-white px-7 py-3 text-sm font-bold text-slate-950 shadow-[0_0_25px_rgba(255,255,255,0.35)] transition-all hover:bg-slate-100 hover:scale-105 active:scale-95"
+                  className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-7 py-3 text-sm font-bold text-white shadow-lg transition-all hover:bg-slate-800 hover:scale-105 active:scale-95 dark:bg-white dark:text-slate-950 dark:shadow-[0_0_25px_rgba(255,255,255,0.35)] dark:hover:bg-slate-100"
                 >
                   Explore AI Agents
                 </Link>
@@ -88,10 +88,10 @@ export function AIAgentsSection() {
 
             </div>
 
-            {/* Right Column: Multi-Column Particle Stream Visualization (Matching Screenshot 3) */}
+            {/* Right Column: Multi-Column Particle Stream Visualization (dark telemetry viewport preserves glowing particles) */}
             <div className="lg:col-span-6 relative flex items-center justify-center">
               
-              <div className="relative w-full max-w-lg rounded-2xl border border-white/10 bg-[#07090e]/90 p-8 shadow-inner overflow-hidden">
+              <div className="relative w-full max-w-lg rounded-2xl border border-slate-800 bg-[#07090e] p-8 shadow-inner overflow-hidden dark:border-white/10 dark:bg-[#07090e]/90">
                 
                 {/* Horizontal Guide Lines */}
                 <div className="absolute top-[42%] left-0 right-0 h-[1px] bg-slate-800/80" />

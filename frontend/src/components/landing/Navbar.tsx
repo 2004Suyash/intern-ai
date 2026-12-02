@@ -20,7 +20,7 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-[#07090e]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-border/80 bg-background/85 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#07090e]/85">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         
         {/* Left: Logo */}
@@ -33,7 +33,7 @@ export function Navbar() {
               <Link
                 key={link.label}
                 href={link.href}
-                className="text-xs font-semibold tracking-wide text-slate-300 transition-colors hover:text-orange-400"
+                className="text-xs font-semibold tracking-wide text-muted-foreground transition-colors hover:text-orange-600 dark:text-slate-300 dark:hover:text-orange-400"
               >
                 {link.label}
               </Link>
@@ -47,7 +47,7 @@ export function Navbar() {
 
           <Link
             href={ROUTES.login}
-            className="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-white backdrop-blur-md transition-all hover:bg-white/10 hover:border-white/30"
+            className="rounded-xl border border-border bg-card/80 px-4 py-2 text-xs font-bold text-foreground backdrop-blur-md transition-all hover:bg-muted dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:bg-white/10 dark:hover:border-white/30"
           >
             Log in
           </Link>
@@ -68,7 +68,7 @@ export function Navbar() {
             type="button"
             onClick={() => setOpen(!open)}
             aria-label="Toggle menu"
-            className="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white"
+            className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
           >
             {open ? <XIcon className="size-5" /> : <MenuIcon className="size-5" />}
           </button>
@@ -77,23 +77,23 @@ export function Navbar() {
 
       {/* Mobile Drawer */}
       {open && (
-        <div className="border-t border-white/10 bg-[#07090e]/95 px-4 py-4 md:hidden backdrop-blur-2xl">
+        <div className="border-t border-border bg-background/95 px-4 py-4 md:hidden backdrop-blur-2xl dark:border-white/10 dark:bg-[#07090e]/95">
           <nav className="flex flex-col gap-2">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+                className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
               >
                 {link.label}
               </Link>
             ))}
-            <div className="mt-4 flex flex-col gap-2 border-t border-white/10 pt-3">
+            <div className="mt-4 flex flex-col gap-2 border-t border-border pt-3 dark:border-white/10">
               <Link
                 href={ROUTES.login}
                 onClick={() => setOpen(false)}
-                className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-center text-sm font-bold text-white"
+                className="rounded-xl border border-border bg-card px-4 py-2.5 text-center text-sm font-bold text-foreground dark:border-white/15 dark:bg-white/5 dark:text-white"
               >
                 Log in
               </Link>

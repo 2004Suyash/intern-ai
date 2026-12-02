@@ -4,7 +4,7 @@ import { SparklesIcon, CheckCircle2Icon, UsersIcon, BuildingIcon, CpuIcon } from
 
 export function FeaturesSection() {
   return (
-    <section id="features" className="relative bg-[#07090e] py-24 sm:py-32 border-b border-white/[0.06] overflow-hidden">
+    <section id="features" className="relative bg-background py-24 sm:py-32 border-b border-border overflow-hidden dark:bg-[#07090e] dark:border-white/[0.06]">
       
       {/* Background radial ambient lights */}
       <div className="pointer-events-none absolute inset-0 -z-10">
@@ -15,53 +15,53 @@ export function FeaturesSection() {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         
-        {/* Section Header (Matching Screenshot 2 Typography) */}
+        {/* Section Header */}
         <div className="mx-auto max-w-3xl text-center">
-          <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
+          <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl lg:text-5xl dark:text-white">
             All your internship data and tools <br />
-            <span className="text-slate-200">connected in one platform.</span>
+            <span className="text-foreground/80 dark:text-slate-200">connected in one platform.</span>
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-slate-400">
+          <p className="mt-4 text-base sm:text-lg text-muted-foreground dark:text-slate-400">
             Connected data and intelligent tools help you run student placements and corporate allocations better.
           </p>
         </div>
 
-        {/* 3 Neon Glow Cards (Exact Match to Screenshot 2) */}
+        {/* 3 Neon Glow Cards */}
         <div className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-3">
           
           {/* Card 01: Blue Neon Border (Smart CRM / Matching) */}
-          <div className="group relative rounded-3xl bg-[#0c101c]/90 p-7 backdrop-blur-xl transition-all duration-300 neon-card-blue flex flex-col justify-between">
+          <div className="group relative rounded-3xl bg-card/95 p-7 backdrop-blur-xl transition-all duration-300 neon-card-blue flex flex-col justify-between dark:bg-[#0c101c]/90">
             
             {/* Top Mockup Preview Window */}
-            <div className="mb-8 rounded-2xl border border-white/10 bg-[#07090e] p-5 shadow-inner">
+            <div className="mb-8 rounded-2xl border border-border bg-muted/50 p-5 shadow-inner dark:border-white/10 dark:bg-[#07090e]">
               {/* Window dots */}
-              <div className="flex items-center gap-1.5 pb-4 border-b border-white/10">
-                <span className="size-2 rounded-full bg-slate-600" />
-                <span className="size-2 rounded-full bg-slate-600" />
-                <span className="size-2 rounded-full bg-slate-600" />
-                <span className="ml-2 font-mono text-[11px] text-slate-400">Smart Matching CRM</span>
+              <div className="flex items-center gap-1.5 pb-4 border-b border-border dark:border-white/10">
+                <span className="size-2 rounded-full bg-slate-400 dark:bg-slate-600" />
+                <span className="size-2 rounded-full bg-slate-400 dark:bg-slate-600" />
+                <span className="size-2 rounded-full bg-slate-400 dark:bg-slate-600" />
+                <span className="ml-2 font-mono text-[11px] text-muted-foreground dark:text-slate-400">Smart Matching CRM</span>
               </div>
 
               {/* Mock candidate card */}
               <div className="mt-4 space-y-3">
-                <div className="flex items-center justify-between rounded-xl bg-white/[0.04] p-3 border border-white/[0.06]">
+                <div className="flex items-center justify-between rounded-xl bg-card p-3 border border-border dark:bg-white/[0.04] dark:border-white/[0.06]">
                   <div className="flex items-center gap-2.5">
-                    <div className="size-7 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold text-xs">
+                    <div className="size-7 rounded-full bg-blue-500/15 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xs">
                       AI
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-white">Fullstack Developer</p>
-                      <p className="text-[10px] text-slate-400">TechNova Solutions</p>
+                      <p className="text-xs font-semibold text-foreground dark:text-white">Fullstack Developer</p>
+                      <p className="text-[10px] text-muted-foreground dark:text-slate-400">TechNova Solutions</p>
                     </div>
                   </div>
-                  <span className="size-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                  <span className="size-2.5 rounded-full bg-emerald-500 dark:bg-emerald-400 shadow-[0_0_8px_#34d399]" />
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
+                <div className="flex items-center justify-between text-[11px] text-muted-foreground dark:text-slate-400 px-1">
                   <span>Match Score</span>
-                  <span className="font-mono font-bold text-blue-400">96.8%</span>
+                  <span className="font-mono font-bold text-blue-600 dark:text-blue-400">96.8%</span>
                 </div>
-                <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                <div className="h-1.5 w-full rounded-full bg-border dark:bg-white/10 overflow-hidden">
                   <div className="h-full rounded-full bg-blue-500 w-[96%]" />
                 </div>
               </div>
@@ -76,10 +76,10 @@ export function FeaturesSection() {
                 <div className="h-[1px] flex-1 bg-gradient-to-r from-blue-500/40 to-transparent" />
               </div>
 
-              <h3 className="text-xl font-bold text-white tracking-tight">
+              <h3 className="text-xl font-bold text-foreground tracking-tight dark:text-white">
                 An Engine that&apos;s really smart
               </h3>
-              <p className="mt-2 text-sm text-slate-400 leading-relaxed">
+              <p className="mt-2 text-sm text-muted-foreground leading-relaxed dark:text-slate-400">
                 InternAI&apos;s multi-factor matching engine is the single source of truth that connects student qualifications, skills, and corporate vacancies.
               </p>
             </div>
@@ -87,42 +87,42 @@ export function FeaturesSection() {
           </div>
 
           {/* Card 02: Orange Neon Border (Products that connect all) */}
-          <div className="group relative rounded-3xl bg-[#0c101c]/90 p-7 backdrop-blur-xl transition-all duration-300 neon-card-orange flex flex-col justify-between">
+          <div className="group relative rounded-3xl bg-card/95 p-7 backdrop-blur-xl transition-all duration-300 neon-card-orange flex flex-col justify-between dark:bg-[#0c101c]/90">
             
             {/* Top Mockup Preview Window: Connected Nodes */}
-            <div className="mb-8 rounded-2xl border border-white/10 bg-[#07090e] p-5 shadow-inner">
+            <div className="mb-8 rounded-2xl border border-border bg-muted/50 p-5 shadow-inner dark:border-white/10 dark:bg-[#07090e]">
               {/* Window dots */}
-              <div className="flex items-center gap-1.5 pb-4 border-b border-white/10">
-                <span className="size-2 rounded-full bg-slate-600" />
-                <span className="size-2 rounded-full bg-slate-600" />
-                <span className="size-2 rounded-full bg-slate-600" />
-                <span className="ml-2 font-mono text-[11px] text-slate-400">Allocation Pipeline</span>
+              <div className="flex items-center gap-1.5 pb-4 border-b border-border dark:border-white/10">
+                <span className="size-2 rounded-full bg-slate-400 dark:bg-slate-600" />
+                <span className="size-2 rounded-full bg-slate-400 dark:bg-slate-600" />
+                <span className="size-2 rounded-full bg-slate-400 dark:bg-slate-600" />
+                <span className="ml-2 font-mono text-[11px] text-muted-foreground dark:text-slate-400">Allocation Pipeline</span>
               </div>
 
-              {/* Node connection diagram matching image 2 center */}
+              {/* Node connection diagram */}
               <div className="relative my-4 flex h-24 items-center justify-between px-2">
                 {/* Left Node */}
                 <div className="flex flex-col items-center gap-1 z-10">
-                  <div className="flex size-9 items-center justify-center rounded-xl bg-orange-500/20 text-orange-400 border border-orange-500/40 shadow-[0_0_12px_rgba(249,115,22,0.3)]">
+                  <div className="flex size-9 items-center justify-center rounded-xl bg-orange-500/15 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 border border-orange-500/40 shadow-[0_0_12px_rgba(249,115,22,0.2)]">
                     <UsersIcon className="size-4" />
                   </div>
-                  <span className="text-[10px] text-slate-400">Students</span>
+                  <span className="text-[10px] text-muted-foreground dark:text-slate-400">Students</span>
                 </div>
 
                 {/* Center Core Node */}
                 <div className="flex flex-col items-center gap-1 z-10">
-                  <div className="flex size-11 items-center justify-center rounded-2xl bg-orange-500 text-white font-bold shadow-[0_0_20px_rgba(249,115,22,0.8)] animate-pulse">
+                  <div className="flex size-11 items-center justify-center rounded-2xl bg-orange-500 text-white font-bold shadow-[0_0_20px_rgba(249,115,22,0.65)] animate-pulse">
                     <CpuIcon className="size-5" />
                   </div>
-                  <span className="text-[10px] text-orange-300 font-semibold">AI Engine</span>
+                  <span className="text-[10px] text-orange-600 dark:text-orange-300 font-semibold">AI Engine</span>
                 </div>
 
                 {/* Right Node */}
                 <div className="flex flex-col items-center gap-1 z-10">
-                  <div className="flex size-9 items-center justify-center rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 shadow-[0_0_12px_rgba(245,158,11,0.3)]">
+                  <div className="flex size-9 items-center justify-center rounded-xl bg-amber-500/15 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/40 shadow-[0_0_12px_rgba(245,158,11,0.2)]">
                     <BuildingIcon className="size-4" />
                   </div>
-                  <span className="text-[10px] text-slate-400">Companies</span>
+                  <span className="text-[10px] text-muted-foreground dark:text-slate-400">Companies</span>
                 </div>
 
                 {/* Connecting Neon Line */}
@@ -139,10 +139,10 @@ export function FeaturesSection() {
                 <div className="h-[1px] flex-1 bg-gradient-to-r from-orange-500/40 to-transparent" />
               </div>
 
-              <h3 className="text-xl font-bold text-white tracking-tight">
+              <h3 className="text-xl font-bold text-foreground tracking-tight dark:text-white">
                 Products that connect all.
               </h3>
-              <p className="mt-2 text-sm text-slate-400 leading-relaxed">
+              <p className="mt-2 text-sm text-muted-foreground leading-relaxed dark:text-slate-400">
                 Unify students, corporate HR teams, and administrators to create content, find verified talent, close seats, and monitor outcomes.
               </p>
             </div>
@@ -150,42 +150,42 @@ export function FeaturesSection() {
           </div>
 
           {/* Card 03: Purple Neon Border (AI that gets your work done) */}
-          <div className="group relative rounded-3xl bg-[#0c101c]/90 p-7 backdrop-blur-xl transition-all duration-300 neon-card-purple flex flex-col justify-between">
+          <div className="group relative rounded-3xl bg-card/95 p-7 backdrop-blur-xl transition-all duration-300 neon-card-purple flex flex-col justify-between dark:bg-[#0c101c]/90">
             
             {/* Top Mockup Preview Window */}
-            <div className="mb-8 rounded-2xl border border-white/10 bg-[#07090e] p-5 shadow-inner">
+            <div className="mb-8 rounded-2xl border border-border bg-muted/50 p-5 shadow-inner dark:border-white/10 dark:bg-[#07090e]">
               {/* Window dots */}
-              <div className="flex items-center gap-1.5 pb-4 border-b border-white/10">
-                <span className="size-2 rounded-full bg-slate-600" />
-                <span className="size-2 rounded-full bg-slate-600" />
-                <span className="size-2 rounded-full bg-slate-600" />
-                <span className="ml-2 font-mono text-[11px] text-slate-400">Breeze Autonomous Tasks</span>
+              <div className="flex items-center gap-1.5 pb-4 border-b border-border dark:border-white/10">
+                <span className="size-2 rounded-full bg-slate-400 dark:bg-slate-600" />
+                <span className="size-2 rounded-full bg-slate-400 dark:bg-slate-600" />
+                <span className="size-2 rounded-full bg-slate-400 dark:bg-slate-600" />
+                <span className="ml-2 font-mono text-[11px] text-muted-foreground dark:text-slate-400">Breeze Autonomous Tasks</span>
               </div>
 
               {/* Automated AI Task items */}
               <div className="mt-4 space-y-2.5">
-                <div className="flex items-center justify-between rounded-lg bg-white/[0.04] px-3 py-2 text-xs">
+                <div className="flex items-center justify-between rounded-lg bg-card px-3 py-2 text-xs border border-border/60 dark:border-transparent dark:bg-white/[0.04]">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2Icon className="size-3.5 text-purple-400" />
-                    <span className="text-slate-300">Resume Parser</span>
+                    <CheckCircle2Icon className="size-3.5 text-purple-600 dark:text-purple-400" />
+                    <span className="text-foreground/85 dark:text-slate-300">Resume Parser</span>
                   </div>
-                  <span className="font-mono text-[10px] text-purple-400">Completed</span>
+                  <span className="font-mono text-[10px] text-purple-600 dark:text-purple-400">Completed</span>
                 </div>
 
-                <div className="flex items-center justify-between rounded-lg bg-white/[0.04] px-3 py-2 text-xs">
+                <div className="flex items-center justify-between rounded-lg bg-card px-3 py-2 text-xs border border-border/60 dark:border-transparent dark:bg-white/[0.04]">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2Icon className="size-3.5 text-purple-400" />
-                    <span className="text-slate-300">Quota Fairness Run</span>
+                    <CheckCircle2Icon className="size-3.5 text-purple-600 dark:text-purple-400" />
+                    <span className="text-foreground/85 dark:text-slate-300">Quota Fairness Run</span>
                   </div>
-                  <span className="font-mono text-[10px] text-purple-400">100% OK</span>
+                  <span className="font-mono text-[10px] text-purple-600 dark:text-purple-400">100% OK</span>
                 </div>
 
-                <div className="flex items-center justify-between rounded-lg bg-white/[0.04] px-3 py-2 text-xs">
+                <div className="flex items-center justify-between rounded-lg bg-card px-3 py-2 text-xs border border-border/60 dark:border-transparent dark:bg-white/[0.04]">
                   <div className="flex items-center gap-2">
-                    <SparklesIcon className="size-3.5 text-pink-400 animate-spin" />
-                    <span className="text-slate-300">What-If Simulator</span>
+                    <SparklesIcon className="size-3.5 text-pink-600 dark:text-pink-400 animate-spin" />
+                    <span className="text-foreground/85 dark:text-slate-300">What-If Simulator</span>
                   </div>
-                  <span className="font-mono text-[10px] text-pink-400">Active</span>
+                  <span className="font-mono text-[10px] text-pink-600 dark:text-pink-400">Active</span>
                 </div>
               </div>
             </div>
@@ -199,10 +199,10 @@ export function FeaturesSection() {
                 <div className="h-[1px] flex-1 bg-gradient-to-r from-purple-500/40 to-transparent" />
               </div>
 
-              <h3 className="text-xl font-bold text-white tracking-tight">
+              <h3 className="text-xl font-bold text-foreground tracking-tight dark:text-white">
                 AI that gets your work done.
               </h3>
-              <p className="mt-2 text-sm text-slate-400 leading-relaxed">
+              <p className="mt-2 text-sm text-muted-foreground leading-relaxed dark:text-slate-400">
                 Built-in AI models boost allocation velocity, scale institutional growth, eliminate allocation bias, and unlock deep career insights.
               </p>
             </div>

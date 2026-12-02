@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function LandingPage() {
   return (
-    <div className="bg-[#07090e] min-h-screen">
+    <div className="min-h-screen bg-background text-foreground dark:bg-[#07090e] dark:text-slate-100">
       {/* 1. Hero with Glowing Cybernetic AI Head (Reference Image 1) */}
       <HeroSection />
 
