@@ -1,29 +1,25 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowRightIcon, BellIcon } from "lucide-react";
+import { BellIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { formatRelativeTime } from "@/lib/formatters";
-import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type { Notification } from "@/types/notification";
 
 export function DashboardNotificationsCard({ notifications }: { notifications: Notification[] }) {
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
+
   return (
-    <Card className="rounded-2xl border border-border/80 bg-card/90 p-5 shadow-xs h-full flex flex-col justify-between dark:border-white/[0.08] dark:bg-[#0d1220]">
+    <Card className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm h-full flex flex-col justify-between">
       <div>
-        <div className="flex items-center justify-between border-b border-border/60 pb-3 dark:border-white/[0.08]">
+        <div className="flex items-center justify-between border-b border-border/60 pb-3">
           <div className="flex items-center gap-2">
             <BellIcon className="size-4 text-orange-500" />
-            <h3 className="text-sm font-semibold text-foreground">Notifications</h3>
+            <h3 className="text-sm font-semibold text-foreground">Activity & Alerts</h3>
           </div>
-          <Link
-            href={ROUTES.student.notifications}
-            className="text-xs font-medium text-orange-500 hover:underline inline-flex items-center gap-0.5"
-          >
-            <span>View all</span>
-            <ArrowRightIcon className="size-3" />
-          </Link>
+          <span className="rounded-full border border-orange-500/25 bg-orange-500/10 px-2 py-0.5 text-[11px] font-medium text-orange-600 dark:text-orange-400 tabular-nums">
+            {unreadCount} unread
+          </span>
         </div>
 
         <div className="mt-4 space-y-2.5">
@@ -37,9 +33,7 @@ export function DashboardNotificationsCard({ notifications }: { notifications: N
                 key={n.id}
                 className={cn(
                   "flex items-start gap-2.5 rounded-xl border p-3 transition-colors",
-                  n.isRead
-                    ? "border-border/60 bg-muted/20 dark:border-white/[0.07] dark:bg-white/[0.02]"
-                    : "border-orange-500/25 bg-orange-500/5"
+                  n.isRead ? "border-border/60 bg-muted/20" : "border-orange-500/25 bg-orange-500/5"
                 )}
               >
                 <div

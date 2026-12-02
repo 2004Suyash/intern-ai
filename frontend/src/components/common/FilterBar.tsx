@@ -53,7 +53,13 @@ export function FilterBar({
           onValueChange={(val) => onChange(filter.key, val ?? "all")}
         >
           <SelectTrigger className="h-8 w-36 text-xs">
-            <SelectValue placeholder={filter.placeholder} />
+            <SelectValue>
+              {(val: string) =>
+                !val || val === "all"
+                  ? filter.placeholder
+                  : filter.options.find((opt) => opt.value === val)?.label ?? val
+              }
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{filter.placeholder}</SelectItem>

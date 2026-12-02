@@ -26,7 +26,7 @@ const NAV_GROUPS = [
     items: [
       { href: ROUTES.student.dashboard,     label: "Dashboard",      icon: LayoutDashboardIcon },
       { href: ROUTES.student.profile,       label: "Profile",        icon: UserIcon            },
-      { href: ROUTES.student.resume,        label: "Resume",         icon: FileTextIcon        },
+      { href: ROUTES.student.resume,        label: "Resume ATS",     icon: FileTextIcon        },
     ],
   },
   {

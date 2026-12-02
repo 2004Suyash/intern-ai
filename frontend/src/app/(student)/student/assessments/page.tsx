@@ -2,26 +2,21 @@
 
 import { useState } from "react";
 import {
-  ClipboardCheckIcon,
-  PlayIcon,
-  CheckCircle2Icon,
-  ClockIcon,
-  XCircleIcon,
-  SparklesIcon,
   AwardIcon,
   Building2Icon,
-  Code2Icon,
-  ArrowRightIcon,
-  CheckIcon
+  CheckCircle2Icon,
+  CheckIcon,
+  ClipboardCheckIcon,
+  ClockIcon,
+  PlayIcon,
+  XCircleIcon,
 } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { EmptyState } from "@/components/common/EmptyState";
+import { Button } from "@/components/ui/button";
 import { mockAssessments, mockAssessmentResults } from "@/data/assessments";
 import { formatDateTime } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 import AssessmentModal from "@/features/student/assessments/AssessmentModal";
 
 export default function AssessmentsPage() {
@@ -51,210 +46,158 @@ export default function AssessmentsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Technical Skill Assessments"
-        description="Verify your coding, architectural, and domain proficiencies with proctored assessments."
-      />
+      <PageHeader title="Assessments" />
 
-      {/* Cyber Hero Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/15 via-primary/5 to-transparent p-6 shadow-xl shadow-primary/5 backdrop-blur-md">
-        <div className="absolute -right-10 -top-10 size-48 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary backdrop-blur-md">
-              <SparklesIcon className="size-3.5 text-primary" />
-              <span>Certified Skills Verification Engine</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              Boost Placement Ranking with Validated Test Scores
-            </h2>
-            <p className="max-w-2xl text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Companies prioritize candidates with verified assessment scores. Completing assessments unlocks automated shortlisting for top-tier enterprise roles.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-400">
-              <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
-              Verified Badges Active
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Modern Metric Cards with Sparklines */}
+      {/* Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-3">
-        {/* Pending */}
-        <div
+        <button
+          type="button"
           onClick={() => setFilter(filter === "pending" ? "all" : "pending")}
-          className={`group cursor-pointer relative overflow-hidden rounded-2xl border p-5 transition-all duration-300 backdrop-blur-md ${
+          className={cn(
+            "flex items-center justify-between rounded-2xl border bg-card p-5 text-left shadow-sm transition-colors cursor-pointer",
             filter === "pending"
-              ? "border-amber-500 bg-amber-500/10 shadow-lg shadow-amber-500/10"
-              : "border-border/80 dark:border-white/10 bg-card/85 dark:bg-[#0e1322]/85 hover:border-amber-500/50 hover:shadow-md"
-          }`}
+              ? "border-primary/50"
+              : "border-border/80 hover:border-primary/40"
+          )}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Pending Tests</span>
-            <div className="flex size-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30">
-              <ClockIcon className="size-5" />
-            </div>
+          <div>
+            <p className="text-xs font-medium text-muted-foreground">Pending Tests</p>
+            <p className="mt-1 text-2xl font-bold text-foreground">{pending.length}</p>
           </div>
-          <div className="mt-4 flex items-baseline justify-between">
-            <div className="text-3xl font-bold tracking-tight text-foreground">{pending.length}</div>
-            <span className="text-xs font-semibold text-amber-400">Action Required</span>
+          <div className="flex size-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <ClockIcon className="size-5" />
           </div>
-          <div className="mt-3 h-8 w-full">
-            <svg className="h-full w-full overflow-visible" viewBox="0 0 100 25" preserveAspectRatio="none">
-              <path d="M 0 18 Q 30 14 60 18 T 100 12" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-amber-500" />
-            </svg>
-          </div>
-        </div>
+        </button>
 
-        {/* Completed */}
-        <div
+        <button
+          type="button"
           onClick={() => setFilter(filter === "completed" ? "all" : "completed")}
-          className={`group cursor-pointer relative overflow-hidden rounded-2xl border p-5 transition-all duration-300 backdrop-blur-md ${
+          className={cn(
+            "flex items-center justify-between rounded-2xl border bg-card p-5 text-left shadow-sm transition-colors cursor-pointer",
             filter === "completed"
-              ? "border-emerald-500 bg-emerald-500/10 shadow-lg shadow-emerald-500/10"
-              : "border-border/80 dark:border-white/10 bg-card/85 dark:bg-[#0e1322]/85 hover:border-emerald-500/50 hover:shadow-md"
-          }`}
+              ? "border-primary/50"
+              : "border-border/80 hover:border-primary/40"
+          )}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Completed</span>
-            <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-              <CheckCircle2Icon className="size-5" />
-            </div>
+          <div>
+            <p className="text-xs font-medium text-muted-foreground">Completed</p>
+            <p className="mt-1 text-2xl font-bold text-foreground">{completed.length}</p>
           </div>
-          <div className="mt-4 flex items-baseline justify-between">
-            <div className="text-3xl font-bold tracking-tight text-foreground">{completed.length}</div>
-            <span className="text-xs font-semibold text-emerald-400">✓ All Passed</span>
+          <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <CheckCircle2Icon className="size-5" />
           </div>
-          <div className="mt-3 h-8 w-full">
-            <svg className="h-full w-full overflow-visible" viewBox="0 0 100 25" preserveAspectRatio="none">
-              <path d="M 0 20 Q 30 16 60 8 T 100 4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-emerald-500" />
-            </svg>
-          </div>
-        </div>
+        </button>
 
-        {/* Avg Score */}
-        <div
+        <button
+          type="button"
           onClick={() => setFilter("completed")}
-          className="group cursor-pointer relative overflow-hidden rounded-2xl border border-border/80 dark:border-white/10 bg-card/85 dark:bg-[#0e1322]/85 p-5 backdrop-blur-md transition-all hover:border-primary/50 hover:shadow-md"
+          className="flex items-center justify-between rounded-2xl border border-border/80 bg-card p-5 text-left shadow-sm transition-colors hover:border-primary/40 cursor-pointer"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Average Mastery</span>
-            <div className="flex size-9 items-center justify-center rounded-xl bg-primary/15 text-primary border border-primary/30">
-              <AwardIcon className="size-5" />
-            </div>
+          <div>
+            <p className="text-xs font-medium text-muted-foreground">Average Score</p>
+            <p className="mt-1 text-2xl font-bold text-foreground">{avgScore}%</p>
           </div>
-          <div className="mt-4 flex items-baseline justify-between">
-            <div className="text-3xl font-bold tracking-tight text-foreground">{avgScore}%</div>
-            <span className="text-xs font-semibold text-primary">Top 10% Tier</span>
+          <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <AwardIcon className="size-5" />
           </div>
-          <div className="mt-3 h-8 w-full">
-            <svg className="h-full w-full overflow-visible" viewBox="0 0 100 25" preserveAspectRatio="none">
-              <path d="M 0 18 Q 30 15 65 8 T 100 2" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-primary" />
-            </svg>
-          </div>
-        </div>
+        </button>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-        <button
-          type="button"
-          onClick={() => setFilter("all")}
-          className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all ${
-            filter === "all"
-              ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
-              : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
-          }`}
-        >
-          All Tests ({mockAssessments.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setFilter("pending")}
-          className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all ${
-            filter === "pending"
-              ? "bg-amber-500 text-white shadow-md shadow-amber-500/20"
-              : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
-          }`}
-        >
-          Pending ({pending.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setFilter("completed")}
-          className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all ${
-            filter === "completed"
-              ? "bg-emerald-500 text-white shadow-md shadow-emerald-500/20"
-              : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
-          }`}
-        >
-          Completed ({completed.length})
-        </button>
+      {/* Filter Bar */}
+      <div className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl border border-border/80 bg-card p-1.5 shadow-sm">
+        {[
+          { id: "all" as const, label: "All", count: mockAssessments.length },
+          { id: "pending" as const, label: "Pending", count: pending.length },
+          { id: "completed" as const, label: "Completed", count: completed.length },
+        ].map((tab) => {
+          const isActive = filter === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilter(tab.id)}
+              className={cn(
+                "flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer",
+                isActive
+                  ? "bg-primary text-primary-foreground font-semibold"
+                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+              )}
+            >
+              <span>{tab.label}</span>
+              <span
+                className={cn(
+                  "rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none",
+                  isActive ? "bg-white/20 text-white" : "bg-muted text-foreground"
+                )}
+              >
+                {tab.count}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Pending Assessments */}
       {(filter === "all" || filter === "pending") && (
-        <div className="space-y-4">
-          <h3 className="text-base font-bold text-foreground tracking-tight">
-            Pending Tests ({pending.length})
+        <div className="space-y-3.5">
+          <h3 className="text-sm font-semibold text-foreground">
+            Pending ({pending.length})
           </h3>
 
           {pending.length === 0 ? (
-            <EmptyState
-              icon={ClipboardCheckIcon}
-              title="All caught up!"
-              description="You have completed all pending assessments."
-            />
+            <div className="rounded-2xl border border-border/80 bg-card shadow-sm">
+              <EmptyState
+                icon={ClipboardCheckIcon}
+                title="All caught up"
+                description="You have completed all pending assessments."
+              />
+            </div>
           ) : (
             <div className="space-y-3">
               {pending.map((asmt) => (
                 <div
                   key={asmt.id}
-                  className="group relative overflow-hidden rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 backdrop-blur-md p-5 transition-all duration-300 hover:border-primary/50 hover:shadow-xl"
+                  className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm transition-colors hover:border-primary/40"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div className="space-y-2 flex-1 min-w-0">
-                      <div className="flex items-center gap-2.5 flex-wrap">
-                        <h4 className="text-base font-bold text-foreground truncate group-hover:text-primary transition-colors">
+                  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h4 className="truncate text-sm font-semibold text-foreground">
                           {asmt.title}
                         </h4>
                         {asmt.isRequired && (
-                          <span className="inline-flex items-center rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-rose-400">
-                            Required by Employer
+                          <span className="rounded-md bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                            Required
                           </span>
                         )}
                       </div>
 
-                      <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                        <Building2Icon className="size-3.5 text-primary/70 shrink-0" />
+                      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <Building2Icon className="size-3.5 shrink-0 text-primary/80" />
                         <span className="font-medium text-foreground/85">{asmt.companyName}</span>
                         <span>·</span>
-                        <span>{asmt.internshipTitle}</span>
+                        <span className="truncate">{asmt.internshipTitle}</span>
                       </p>
 
-                      <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <span className="inline-flex items-center gap-1 rounded-lg border border-border/60 bg-muted/30 px-2 py-0.5 text-xs text-muted-foreground">
-                          <ClockIcon className="size-3 text-primary shrink-0" />
-                          {asmt.duration} mins
+                      <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs text-muted-foreground">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-muted/50 px-2 py-0.5">
+                          <ClockIcon className="size-3 text-primary/80" />
+                          {asmt.duration} min
                         </span>
-                        <span className="inline-flex items-center rounded-lg border border-border/60 bg-muted/30 px-2 py-0.5 text-xs text-muted-foreground">
+                        <span className="rounded-md bg-muted/50 px-2 py-0.5">
                           {asmt.totalQuestions} questions
                         </span>
-                        <span className="inline-flex items-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-400">
-                          Pass Benchmark: {asmt.passingScore}%
+                        <span className="rounded-md bg-muted/50 px-2 py-0.5">
+                          Pass {asmt.passingScore}%
                         </span>
                       </div>
                     </div>
 
-                    <div className="shrink-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-border/50">
+                    <div className="border-t border-border/60 pt-3 sm:border-t-0 sm:pt-0 shrink-0">
                       <Button
                         size="sm"
                         onClick={() => setActiveAssessment(asmt.id)}
-                        className="gap-2 rounded-xl font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/20 w-full sm:w-auto"
+                        className="w-full gap-1.5 rounded-xl font-semibold bg-primary hover:bg-primary/90 text-primary-foreground sm:w-auto cursor-pointer"
                       >
                         <PlayIcon className="size-3.5" />
                         <span>Start Assessment</span>
@@ -270,67 +213,78 @@ export default function AssessmentsPage() {
 
       {/* Completed Assessments */}
       {(filter === "all" || filter === "completed") && (
-        <div className="space-y-4 pt-2">
-          <h3 className="text-base font-bold text-foreground tracking-tight">
-            Completed Assessments ({completed.length})
+        <div className="space-y-3.5">
+          <h3 className="text-sm font-semibold text-foreground">
+            Completed ({completed.length})
           </h3>
 
           {completed.length === 0 ? (
-            <EmptyState icon={CheckCircle2Icon} title="No completed assessments yet" />
+            <div className="rounded-2xl border border-border/80 bg-card shadow-sm">
+              <EmptyState icon={CheckCircle2Icon} title="No completed assessments yet" />
+            </div>
           ) : (
             <div className="space-y-3">
               {completed.map((result) => (
                 <div
                   key={result.id}
-                  className="group relative overflow-hidden rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 backdrop-blur-md p-5 transition-all duration-300 hover:border-emerald-500/40 hover:shadow-xl"
+                  className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div className="space-y-2 flex-1 min-w-0">
-                      <div className="flex items-center gap-2.5 flex-wrap">
-                        <h4 className="text-base font-bold text-foreground truncate">
+                  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                    <div className="flex-1 min-w-0 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h4 className="truncate text-sm font-semibold text-foreground">
                           {result.assessmentTitle}
                         </h4>
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                          className={cn(
+                            "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium",
                             result.passed
-                              ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-400"
-                              : "border-rose-500/30 bg-rose-500/15 text-rose-400"
-                          }`}
+                              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                              : "bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                          )}
                         >
-                          {result.passed ? <CheckIcon className="size-3" /> : <XCircleIcon className="size-3" />}
-                          {result.passed ? "Passed & Certified" : "Failed"}
+                          {result.passed ? (
+                            <CheckIcon className="size-3" />
+                          ) : (
+                            <XCircleIcon className="size-3" />
+                          )}
+                          {result.passed ? "Passed" : "Failed"}
                         </span>
                       </div>
 
-                      <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                        <Building2Icon className="size-3.5 text-primary/70 shrink-0" />
-                        <span>{result.companyName}</span>
+                      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <Building2Icon className="size-3.5 shrink-0 text-primary/80" />
+                        <span className="font-medium text-foreground/85">{result.companyName}</span>
                         <span>·</span>
-                        <span>{result.internshipTitle}</span>
+                        <span className="truncate">{result.internshipTitle}</span>
                       </p>
 
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground pt-1">
-                        <span>{result.attempted}/{result.totalQuestions} questions attempted</span>
+                      <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs text-muted-foreground">
+                        <span>
+                          {result.attempted}/{result.totalQuestions} attempted
+                        </span>
                         <span>·</span>
-                        <span className="text-emerald-400 font-semibold">{result.correct} correct</span>
+                        <span className="font-medium text-emerald-600 dark:text-emerald-400">
+                          {result.correct} correct
+                        </span>
                         <span>·</span>
                         <span>{formatDateTime(result.completedAt)}</span>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-4 shrink-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-border/50">
+                    <div className="flex items-center gap-3.5 border-t border-border/60 pt-3 sm:border-t-0 sm:pt-0 shrink-0">
                       <div className="text-right">
-                        <span className="text-2xl font-extrabold text-foreground">{result.percentage}%</span>
-                        <div className="h-1.5 w-24 rounded-full bg-muted/40 overflow-hidden mt-1">
+                        <span className="text-xl font-bold text-foreground">
+                          {result.percentage}%
+                        </span>
+                        <div className="mt-1 h-1.5 w-24 overflow-hidden rounded-full bg-muted">
                           <div
-                            className={`h-full rounded-full ${result.passed ? "bg-emerald-500" : "bg-rose-500"}`}
+                            className={`h-full rounded-full ${
+                              result.passed ? "bg-emerald-500" : "bg-rose-500"
+                            }`}
                             style={{ width: `${result.percentage}%` }}
                           />
                         </div>
-                      </div>
-
-                      <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                        <AwardIcon className="size-5" />
                       </div>
                     </div>
                   </div>

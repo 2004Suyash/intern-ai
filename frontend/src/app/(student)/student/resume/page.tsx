@@ -1,44 +1,105 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { SparklesIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { ResumeAtsDiagnostics } from "@/features/student/resume/ResumeAtsDiagnostics";
 import { ResumeDropzoneCard } from "@/features/student/resume/ResumeDropzoneCard";
+import { parseResumeBuffer, parseResumeFile } from "@/lib/resumeParser";
 import { studentApiService } from "@/services/api/studentApiService";
-import type { StudentResumeData } from "@/types/student";
+import { useAuthStore } from "@/store/authStore";
+import type { ResumeAnalysisResult, StudentResumeData } from "@/types/student";
+
+function getCacheKey(userId?: string): string {
+  return `internai_resume_cache_${userId || "guest"}`;
+}
+
+function readCachedResume(userId?: string): StudentResumeData | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(getCacheKey(userId));
+    return raw ? (JSON.parse(raw) as StudentResumeData) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedResume(userId: string | undefined, data: StudentResumeData): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(getCacheKey(userId), JSON.stringify(data));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export default function ResumePage() {
+  const user = useAuthStore((s) => s.user);
+  const selectedFileRef = useRef<File | null>(null);
+
   const [resume, setResume] = useState<StudentResumeData | null>(null);
+  const [analysis, setAnalysis] = useState<ResumeAnalysisResult | null>(null);
   const [loadingInitial, setLoadingInitial] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
-  const [analyzed, setAnalyzed] = useState(true);
 
   useEffect(() => {
     let active = true;
+
     async function loadExistingResume() {
+      const cached = readCachedResume(user?.id);
+      if (cached && active) {
+        setResume(cached);
+        if (cached.analysis) setAnalysis(cached.analysis);
+      }
+
       try {
         const res = await studentApiService.getResume();
-        if (active && res?.data) {
-          setResume(res.data);
+        if (!active || !res?.data) return;
+
+        const remote = res.data;
+        let resolvedAnalysis = remote.analysis ?? null;
+
+        // Match cached client-side analysis if same file name & backend doesn't have it yet
+        if (!resolvedAnalysis && cached?.fileName === remote.fileName && cached.analysis) {
+          resolvedAnalysis = cached.analysis;
         }
+
+        // If a file exists on S3 with no stored analysis yet, try fetching and parsing its buffer
+        if (!resolvedAnalysis && remote.previewUrl && remote.fileName) {
+          try {
+            const fileRes = await fetch(remote.previewUrl);
+            if (fileRes.ok) {
+              const buf = await fileRes.arrayBuffer();
+              resolvedAnalysis = await parseResumeBuffer(buf, remote.fileName);
+            }
+          } catch {
+            // S3 CORS or network error — user can re-upload to analyze
+          }
+        }
+
+        if (!active) return;
+        const merged: StudentResumeData = { ...remote, analysis: resolvedAnalysis };
+        setResume(merged);
+        setAnalysis(resolvedAnalysis);
+        if (merged.fileName) writeCachedResume(user?.id, merged);
       } catch {
-        // Ignore initial load error if user is unauthenticated or backend offline
+        // Offline/local mode keeps cached resume & analysis if available
       } finally {
         if (active) setLoadingInitial(false);
       }
     }
+
     loadExistingResume();
     return () => {
       active = false;
     };
-  }, []);
+  }, [user?.id]);
 
   async function handleFileSelected(file: File) {
+    selectedFileRef.current = file;
     setUploading(true);
     setUploadProgress(20);
     setUploadError(null);
@@ -49,12 +110,40 @@ export default function ResumePage() {
     }, 250);
 
     try {
-      const response = await studentApiService.uploadResume(file);
+      const [localParsed, response] = await Promise.all([
+        parseResumeFile(file).catch(() => null),
+        studentApiService.uploadResume(file).catch((err) => ({ error: err })),
+      ]);
+
       clearInterval(progressTimer);
       setUploadProgress(100);
-      setResume(response.data);
-      setUploadSuccess(`Uploaded "${response.data.fileName}" to AWS S3 successfully.`);
-      setAnalyzed(false);
+
+      if ("error" in response) {
+        const err = response.error as { statusCode?: number; code?: string; message?: string };
+        // If backend/S3 is offline in local dev, still keep real local parsed analysis
+        if (localParsed && (err?.code === "NETWORK_ERROR" || err?.statusCode === 503 || err?.statusCode === 500 || err?.statusCode === 401)) {
+          const localResume: StudentResumeData = {
+            resumeKey: `local_${Date.now()}`,
+            fileName: file.name,
+            updatedAt: new Date().toISOString(),
+            previewUrl: null,
+            analysis: localParsed,
+          };
+          setResume(localResume);
+          setAnalysis(localParsed);
+          writeCachedResume(user?.id, localResume);
+          setUploadSuccess(`Analyzed "${file.name}" successfully.`);
+          return;
+        }
+        throw err instanceof Error ? err : new Error(err?.message || "Failed to upload resume.");
+      }
+
+      const finalAnalysis = response.data.analysis ?? localParsed;
+      const merged: StudentResumeData = { ...response.data, analysis: finalAnalysis };
+      setResume(merged);
+      setAnalysis(finalAnalysis);
+      writeCachedResume(user?.id, merged);
+      setUploadSuccess(`Uploaded & analyzed "${merged.fileName}" successfully.`);
     } catch (err: unknown) {
       clearInterval(progressTimer);
       setUploadProgress(0);
@@ -66,46 +155,57 @@ export default function ResumePage() {
     }
   }
 
-  function handleAnalyze() {
+  async function handleAnalyze() {
     setAnalyzing(true);
-    setTimeout(() => {
+    setUploadError(null);
+    try {
+      if (selectedFileRef.current) {
+        const parsed = await parseResumeFile(selectedFileRef.current);
+        const updated: StudentResumeData = {
+          ...(resume ?? {
+            resumeKey: `local_${Date.now()}`,
+            fileName: selectedFileRef.current.name,
+            updatedAt: new Date().toISOString(),
+            previewUrl: null,
+          }),
+          analysis: parsed,
+        };
+        setResume(updated);
+        setAnalysis(parsed);
+        writeCachedResume(user?.id, updated);
+        return;
+      }
+
+      if (resume?.previewUrl && resume.fileName) {
+        const fileRes = await fetch(resume.previewUrl);
+        if (!fileRes.ok) throw new Error("Unable to fetch stored resume for re-analysis.");
+        const buf = await fileRes.arrayBuffer();
+        const parsed = await parseResumeBuffer(buf, resume.fileName);
+        const updated: StudentResumeData = { ...resume, analysis: parsed };
+        setResume(updated);
+        setAnalysis(parsed);
+        writeCachedResume(user?.id, updated);
+        return;
+      }
+
+      const res = await studentApiService.getResume();
+      if (res?.data?.analysis) {
+        setResume(res.data);
+        setAnalysis(res.data.analysis);
+        writeCachedResume(user?.id, res.data);
+      } else {
+        setUploadError("Please re-upload your resume file so we can read and analyze its contents.");
+      }
+    } catch {
+      setUploadError("Could not re-read the stored file. Please upload the file again to analyze.");
+    } finally {
       setAnalyzing(false);
-      setAnalyzed(true);
-    }, 1500);
+    }
   }
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Resume & ATS Diagnostics"
-        description="Upload your CV securely to AWS S3 and optimize it with AI-driven ATS screening."
-      />
-
-      <div className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/15 via-primary/5 to-transparent p-6 shadow-xl shadow-primary/5 backdrop-blur-md">
-        <div className="absolute -right-10 -top-10 size-48 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary backdrop-blur-md">
-              <SparklesIcon className="size-3.5 text-primary" />
-              <span>Deep Semantic ATS Parser v3.2</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              Maximize Interview Shortlists with AI Feedback
-            </h2>
-            <p className="max-w-2xl text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Your CV is encrypted and stored in private AWS S3 storage with temporary presigned
-              access links while our parser screens keyword density, structure, and readability.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-400">
-              <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
-              S3 Cloud Storage Active
-            </span>
-          </div>
-        </div>
-      </div>
+      <PageHeader title="Resume ATS" />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <ResumeDropzoneCard
@@ -121,7 +221,12 @@ export default function ResumePage() {
         />
 
         <div className="space-y-5 lg:col-span-2">
-          <ResumeAtsDiagnostics analyzed={analyzed} />
+          <ResumeAtsDiagnostics
+            analysis={analysis}
+            hasFile={Boolean(resume?.fileName)}
+            fileName={resume?.fileName ?? null}
+            analyzing={analyzing}
+          />
         </div>
       </div>
     </div>

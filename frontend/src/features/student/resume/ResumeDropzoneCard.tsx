@@ -4,11 +4,12 @@ import { useRef, useState } from "react";
 import {
   AlertCircleIcon,
   CheckCircle2Icon,
+  CheckIcon,
   ExternalLinkIcon,
   FileTextIcon,
   Loader2Icon,
   SparklesIcon,
-  UploadIcon,
+  UploadCloudIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/formatters";
@@ -19,6 +20,12 @@ const ALLOWED_MIME_TYPES = new Set([
   "application/pdf",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ]);
+
+const ATS_CHECKLIST = [
+  "Section hierarchy & formatting",
+  "Role & skill keyword coverage",
+  "Quantified impact & links",
+];
 
 interface ResumeDropzoneCardProps {
   resume: StudentResumeData | null;
@@ -54,12 +61,12 @@ export function ResumeDropzoneCard({
     const ext = file.name.split(".").pop()?.toLowerCase();
     const isAllowedExt = ext === "pdf" || ext === "docx";
     if (!ALLOWED_MIME_TYPES.has(file.type) && !isAllowedExt) {
-      setValidationError("Unsupported format. Please upload a PDF or DOCX file.");
+      setValidationError("Please upload a PDF or DOCX file.");
       return;
     }
 
     if (file.size > MAX_SIZE_BYTES) {
-      setValidationError("File exceeds the 5 MB size limit.");
+      setValidationError("File size must be under 5 MB.");
       return;
     }
 
@@ -83,7 +90,7 @@ export function ResumeDropzoneCard({
   const hasUploadedResume = Boolean(resume?.resumeKey && resume?.fileName);
 
   return (
-    <div className="space-y-4">
+    <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm space-y-5">
       <input
         ref={fileInputRef}
         type="file"
@@ -92,6 +99,14 @@ export function ResumeDropzoneCard({
         onChange={handleInputChange}
       />
 
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-semibold text-foreground">Resume Document</h3>
+        <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+          PDF · DOCX
+        </span>
+      </div>
+
+      {/* Dropzone */}
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -99,124 +114,130 @@ export function ResumeDropzoneCard({
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
-        className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-7 text-center transition-all backdrop-blur-md ${
+        className={`flex flex-col items-center justify-center rounded-xl border border-dashed px-5 py-7 text-center transition-colors ${
           dragging
-            ? "border-primary bg-primary/10 shadow-lg shadow-primary/10"
-            : "border-border/80 dark:border-white/10 bg-card/85 dark:bg-[#0e1322]/85 hover:border-primary/50"
+            ? "border-primary bg-primary/5"
+            : "border-border bg-muted/20 hover:border-primary/50"
         }`}
       >
-        <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary border border-primary/25 mb-3 shadow-inner">
+        <div className="mb-3 flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
           {uploading ? (
-            <Loader2Icon className="size-6 animate-spin" />
+            <Loader2Icon className="size-5 animate-spin" />
           ) : (
-            <UploadIcon className="size-6" />
+            <UploadCloudIcon className="size-5" />
           )}
         </div>
 
-        <h4 className="text-sm font-bold text-foreground">
-          {uploading ? "Uploading CV to AWS S3…" : "Upload or Drop Resume"}
-        </h4>
-        <p className="mt-1 text-xs text-muted-foreground">
-          PDF or DOCX format (Max 5 MB)
+        <p className="text-xs font-semibold text-foreground">
+          {uploading ? "Uploading resume…" : "Drag & drop your resume"}
         </p>
+        <p className="mt-1 text-[11px] text-muted-foreground">Maximum file size 5 MB</p>
 
         {uploading && (
-          <div className="mt-4 w-full max-w-[220px] space-y-1.5">
-            <div className="h-2 w-full rounded-full bg-muted/50 overflow-hidden">
+          <div className="mt-4 w-full max-w-[180px] space-y-1">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
               <div
                 className="h-full rounded-full bg-primary transition-all duration-300"
                 style={{ width: `${uploadProgress}%` }}
               />
             </div>
-            <p className="text-[11px] font-mono text-primary font-semibold">
-              {uploadProgress}% synced
-            </p>
+            <p className="text-[11px] font-medium text-muted-foreground">{uploadProgress}%</p>
           </div>
         )}
 
         <Button
           type="button"
-          variant="outline"
+          variant={hasUploadedResume ? "outline" : "default"}
           size="sm"
           disabled={uploading}
-          className="mt-4 rounded-xl border-primary/30 text-primary hover:bg-primary/10 cursor-pointer"
+          className="mt-4 rounded-xl text-xs font-medium cursor-pointer"
           onClick={() => fileInputRef.current?.click()}
         >
-          {uploading ? "Uploading…" : hasUploadedResume ? "Replace CV" : "Browse Computer"}
+          {uploading ? "Uploading…" : hasUploadedResume ? "Replace File" : "Select File"}
         </Button>
       </div>
 
       {displayedError && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-400">
-          <AlertCircleIcon className="size-4 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-400">
+          <AlertCircleIcon className="mt-0.5 size-4 shrink-0" />
           <span>{displayedError}</span>
         </div>
       )}
 
       {uploadSuccess && !displayedError && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-400">
-          <CheckCircle2Icon className="size-4 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-600 dark:text-emerald-400">
+          <CheckCircle2Icon className="mt-0.5 size-4 shrink-0" />
           <span>{uploadSuccess}</span>
         </div>
       )}
 
+      <div className="h-px bg-border/60" />
+
+      {/* Status / File Details */}
       {loadingInitial ? (
-        <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 p-5 flex items-center gap-3 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
           <Loader2Icon className="size-4 animate-spin text-primary" />
-          <span>Loading your stored CV from MongoDB Atlas &amp; S3…</span>
+          <span>Checking saved resume…</span>
         </div>
       ) : hasUploadedResume && resume ? (
-        <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 backdrop-blur-md p-5 space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="flex size-12 items-center justify-center rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 shrink-0">
-              <FileTextIcon className="size-6" />
+        <div className="space-y-3.5">
+          <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/20 p-3">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <FileTextIcon className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-foreground">{resume.fileName}</p>
-              <p className="text-xs text-muted-foreground">
-                {resume.updatedAt
-                  ? `Updated ${formatDateTime(resume.updatedAt)}`
-                  : "Stored securely on AWS S3"}
+              <p className="truncate text-xs font-semibold text-foreground">{resume.fileName}</p>
+              <p className="text-[11px] text-muted-foreground">
+                {resume.updatedAt ? `Updated ${formatDateTime(resume.updatedAt)}` : "Uploaded"}
               </p>
             </div>
           </div>
 
-          {resume.previewUrl && (
-            <a
-              href={resume.previewUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-bold text-emerald-400 transition-all hover:bg-emerald-500/20"
-            >
-              <ExternalLinkIcon className="size-3.5" />
-              <span>View / Download CV</span>
-            </a>
-          )}
-
-          <div className="h-px bg-border/60" />
-
-          <Button
-            className="w-full gap-2 rounded-xl font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/20 cursor-pointer"
-            size="sm"
-            onClick={onAnalyze}
-            disabled={analyzing || uploading}
-          >
-            {analyzing ? (
-              <>
-                <Loader2Icon className="size-4 animate-spin" />
-                <span>Analyzing Keywords &amp; Layout…</span>
-              </>
-            ) : (
-              <>
-                <SparklesIcon className="size-4" />
-                <span>Re-Run AI Diagnostics</span>
-              </>
+          <div className="flex gap-2">
+            {resume.previewUrl && (
+              <a
+                href={resume.previewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted/50"
+              >
+                <ExternalLinkIcon className="size-3.5" />
+                View
+              </a>
             )}
-          </Button>
+            <Button
+              className="flex-1 gap-1.5 rounded-xl text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer"
+              size="sm"
+              onClick={onAnalyze}
+              disabled={analyzing || uploading}
+            >
+              {analyzing ? (
+                <>
+                  <Loader2Icon className="size-3.5 animate-spin" />
+                  Analyzing…
+                </>
+              ) : (
+                <>
+                  <SparklesIcon className="size-3.5" />
+                  Analyze
+                </>
+              )}
+            </Button>
+          </div>
         </div>
       ) : (
-        <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 p-5 text-xs text-muted-foreground text-center">
-          No CV uploaded yet. Upload a PDF or DOCX above to store it on AWS S3 and unlock ATS diagnostics.
+        <div className="space-y-2.5">
+          <p className="text-xs font-medium text-muted-foreground">What we evaluate</p>
+          <ul className="space-y-2">
+            {ATS_CHECKLIST.map((item) => (
+              <li key={item} className="flex items-center gap-2 text-xs text-foreground/90">
+                <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <CheckIcon className="size-2.5" />
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>

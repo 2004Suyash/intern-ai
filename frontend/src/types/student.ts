@@ -50,11 +50,63 @@ export interface Student {
   updatedAt: string;
 }
 
+export interface ResumeSectionFlags {
+  summary: boolean;
+  education: boolean;
+  experience: boolean;
+  projects: boolean;
+  skills: boolean;
+  certifications: boolean;
+}
+
+export interface ResumeContactInfo {
+  email: string | null;
+  phone: string | null;
+  linkedin: string | null;
+  github: string | null;
+  portfolio: string | null;
+}
+
+export interface ResumeRecommendation {
+  priority: "High" | "Medium";
+  text: string;
+}
+
+export interface ResumeAnalysisResult {
+  readableText: boolean;
+  format: "pdf" | "docx";
+  fileName: string;
+  fileSize: number;
+  pageCount: number;
+  wordCount: number;
+  lineCount: number;
+  bulletCount: number;
+  actionVerbsCount: number;
+  metricsFound: string[];
+  contact: ResumeContactInfo;
+  sections: ResumeSectionFlags;
+  detectedSkills: string[];
+  educationLines: string[];
+  experienceLines: string[];
+  textPreview: string;
+  overallScore: number;
+  ratingLabel: "Strong Match" | "Good Match" | "Needs Improvement" | "Unreadable";
+  breakdown: {
+    contactAndLinks: number;
+    structureAndSections: number;
+    skillsAndKeywords: number;
+    impactAndReadability: number;
+  };
+  recommendations: ResumeRecommendation[];
+  analyzedAt: string;
+}
+
 export interface StudentResumeData {
   resumeKey: string | null;
   fileName: string | null;
   updatedAt: string | null;
   previewUrl: string | null;
+  analysis?: ResumeAnalysisResult | null;
 }
 
 export interface PreviousInternship {

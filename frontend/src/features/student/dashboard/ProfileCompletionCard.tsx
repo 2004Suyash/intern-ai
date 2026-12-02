@@ -18,13 +18,16 @@ interface ProfileCompletionCardProps {
 
 export function ProfileCompletionCard({ profileCompletion, steps }: ProfileCompletionCardProps) {
   return (
-    <Card className="rounded-2xl border border-border/80 bg-card/90 p-5 shadow-xs flex flex-col justify-between dark:border-white/[0.08] dark:bg-[#0d1220]">
+    <Card className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm flex flex-col justify-between">
       <div>
-        <div className="flex items-center justify-between border-b border-border/60 pb-3 dark:border-white/[0.08]">
+        <div className="flex items-center justify-between border-b border-border/60 pb-3">
           <div className="flex items-center gap-2">
             <TargetIcon className="size-4 text-orange-500" />
             <h3 className="text-sm font-semibold text-foreground">Profile Completion</h3>
           </div>
+          <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+            {steps.filter((s) => s.completed).length}/{steps.length} steps
+          </span>
         </div>
 
         <div className="mt-4 flex items-center gap-5">

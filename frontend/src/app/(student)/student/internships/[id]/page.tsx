@@ -1,30 +1,23 @@
 "use client";
 
-import { use } from "react";
+import { use, useState } from "react";
+import Link from "next/link";
 import {
   ArrowLeftIcon,
-  MapPinIcon,
-  ClockIcon,
-  IndianRupeeIcon,
-  UsersIcon,
-  CalendarIcon,
-  GraduationCapIcon,
-  SparklesIcon,
   Building2Icon,
+  CalendarIcon,
   CheckCircle2Icon,
-  ShieldCheckIcon,
-  BriefcaseIcon
+  ClockIcon,
+  MapPinIcon,
+  SendIcon,
+  UsersIcon,
 } from "lucide-react";
-import { PageHeader } from "@/components/common/PageHeader";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { EmptyState } from "@/components/common/EmptyState";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { LinkButton } from "@/components/ui/button";
 import { useInternship } from "@/hooks/useInternships";
 import { formatDate, formatStipendRange } from "@/lib/formatters";
 import { ROUTES } from "@/lib/constants";
-import { useRouter } from "next/navigation";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -32,64 +25,84 @@ interface PageProps {
 
 export default function InternshipDetailPage({ params }: PageProps) {
   const { id } = use(params);
-  const router = useRouter();
   const internship = useInternship(id);
+  const [applied, setApplied] = useState(false);
 
-  if (!internship) return <EmptyState title="Internship not found" />;
+  if (!internship) {
+    return (
+      <div className="space-y-4">
+        <Link
+          href={ROUTES.student.internships}
+          className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <ArrowLeftIcon className="size-3.5" />
+          <span>Back to Internships</span>
+        </Link>
+        <div className="rounded-2xl border border-border/80 bg-card shadow-sm">
+          <EmptyState
+            title="Internship not found"
+            description="This opportunity may have been closed or removed."
+          />
+        </div>
+      </div>
+    );
+  }
 
-  const initial = internship.companyName?.slice(0, 2).toUpperCase() || "TN";
+  const initial = internship.companyName?.slice(0, 2).toUpperCase() || "IN";
 
   return (
-    <div className="space-y-6">
-      {/* Top Back Nav */}
-      <div className="flex items-center gap-3">
-        <Button
-          variant="outline"
-          size="icon-sm"
-          onClick={() => router.back()}
-          aria-label="Go back"
-          className="rounded-xl border-border/80 hover:bg-muted/50"
+    <div className="space-y-5 pb-10">
+      {/* Top Back Navigation */}
+      <div>
+        <Link
+          href={ROUTES.student.internships}
+          className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-border transition-colors shadow-2xs"
         >
-          <ArrowLeftIcon className="size-4" />
-        </Button>
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Back to Internship Catalog
-        </span>
+          <ArrowLeftIcon className="size-3.5" />
+          <span>Back to Internships</span>
+        </Link>
       </div>
 
-      {/* Cyber Hero Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/15 via-primary/5 to-transparent p-6 shadow-xl shadow-primary/5 backdrop-blur-md">
-        <div className="absolute -right-10 -top-10 size-48 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-start gap-4">
-            <div className="flex size-16 items-center justify-center rounded-2xl bg-primary/15 border border-primary/30 text-primary font-bold text-xl shrink-0 shadow-md">
+      {/* Clean Header Card */}
+      <div className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-sm">
+        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-start gap-4 min-w-0">
+            <div className="flex size-13 items-center justify-center rounded-xl border border-border bg-muted/50 text-foreground font-bold text-base shrink-0">
               {initial}
             </div>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="space-y-1.5 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                   {internship.title}
                 </h1>
                 <StatusBadge status={internship.status} />
-                <span className="inline-flex items-center rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                <span className="inline-flex items-center rounded-full border border-border bg-muted/40 px-2.5 py-0.5 text-xs font-medium text-foreground">
                   {internship.workMode}
                 </span>
               </div>
 
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Building2Icon className="size-4 text-primary shrink-0" />
-                <span className="font-semibold text-foreground/90">{internship.companyName}</span>
-                <span>·</span>
-                <span>Sector: {internship.sector}</span>
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 font-medium text-foreground/90">
+                  <Building2Icon className="size-4 text-orange-500 shrink-0" />
+                  {internship.companyName}
+                </span>
+                <span className="text-muted-foreground/40">·</span>
+                <span>{internship.sector}</span>
+                <span className="text-muted-foreground/40">·</span>
+                <span>
+                  {internship.city}, {internship.state}
+                </span>
               </p>
             </div>
           </div>
 
-          <div className="shrink-0 flex items-center gap-3">
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-center backdrop-blur-sm">
-              <span className="text-[11px] text-emerald-400 block font-medium">Monthly Compensation</span>
-              <span className="text-base font-bold text-emerald-400">
+          <div className="shrink-0">
+            <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-2.5 text-left md:text-right">
+              <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 block">
+                Monthly Stipend
+              </span>
+              <span className="text-base font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                 {formatStipendRange(internship.stipendMin, internship.stipendMax)} / mo
               </span>
             </div>
@@ -97,58 +110,77 @@ export default function InternshipDetailPage({ params }: PageProps) {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Left Column: Role Details & Specs */}
-        <div className="space-y-6 lg:col-span-2">
-          {/* Key Specs Grid */}
-          <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 backdrop-blur-md p-6 shadow-xl space-y-5">
-            <h3 className="text-sm font-bold text-foreground">Placement Specifications</h3>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              {[
-                { icon: MapPinIcon, label: "Workplace Location", value: `${internship.city}, ${internship.state}` },
-                { icon: ClockIcon, label: "Internship Duration", value: internship.duration },
-                { icon: UsersIcon, label: "Seat Capacity", value: `${internship.availableSeats} of ${internship.seats} seats available` },
-                { icon: CalendarIcon, label: "Term Dates", value: `${formatDate(internship.startDate)} – ${formatDate(internship.endDate)}` },
-              ].map(({ icon: Icon, label, value }) => (
-                <div key={label} className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/20 p-3.5">
-                  <div className="flex size-9 items-center justify-center rounded-xl bg-card border border-border/70 text-primary shrink-0 shadow-sm">
-                    <Icon className="size-4" />
+      {/* Main Content Grid */}
+      <div className="grid gap-5 lg:grid-cols-3">
+        {/* Left Column: Specifications, Overview & Skills */}
+        <div className="space-y-5 lg:col-span-2">
+          <div className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-sm space-y-6">
+            <div>
+              <h2 className="text-sm font-semibold text-foreground mb-3.5">Key Details</h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {[
+                  {
+                    icon: MapPinIcon,
+                    label: "Location",
+                    value: `${internship.city}, ${internship.state}`,
+                  },
+                  {
+                    icon: ClockIcon,
+                    label: "Duration",
+                    value: internship.duration,
+                  },
+                  {
+                    icon: UsersIcon,
+                    label: "Availability",
+                    value: `${internship.availableSeats} of ${internship.seats} seats open`,
+                  },
+                  {
+                    icon: CalendarIcon,
+                    label: "Term Dates",
+                    value: `${formatDate(internship.startDate)} – ${formatDate(internship.endDate)}`,
+                  },
+                ].map(({ icon: Icon, label, value }) => (
+                  <div
+                    key={label}
+                    className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/20 p-3.5"
+                  >
+                    <div className="flex size-9 items-center justify-center rounded-lg border border-border/70 bg-card text-orange-500 shrink-0">
+                      <Icon className="size-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] font-medium text-muted-foreground block">
+                        {label}
+                      </span>
+                      <span className="text-xs sm:text-sm font-semibold text-foreground truncate block">
+                        {value}
+                      </span>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <span className="text-[11px] font-medium text-muted-foreground block">{label}</span>
-                    <span className="text-xs sm:text-sm font-bold text-foreground truncate block">{value}</span>
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
 
-            <div className="h-px bg-border/60" />
-
-            {/* Description */}
-            <div className="space-y-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Role Overview & Responsibilities
-              </h4>
+            <div className="border-t border-border/60 pt-5 space-y-2">
+              <h2 className="text-sm font-semibold text-foreground">Role Overview</h2>
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
                 {internship.description}
               </p>
             </div>
 
-            <div className="h-px bg-border/60" />
-
-            {/* Required Skills */}
-            <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Required Technical Proficiencies
-              </h4>
+            <div className="border-t border-border/60 pt-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-foreground">Required Skills</h2>
+                <span className="text-[11px] text-muted-foreground tabular-nums">
+                  {internship.requiredSkills.length} skills
+                </span>
+              </div>
               <div className="flex flex-wrap gap-2">
-                {internship.requiredSkills.map((s) => (
+                {internship.requiredSkills.map((skill) => (
                   <span
-                    key={s}
-                    className="rounded-xl border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary"
+                    key={skill}
+                    className="rounded-lg border border-border bg-muted/40 px-3 py-1 text-xs font-medium text-foreground"
                   >
-                    {s}
+                    {skill}
                   </span>
                 ))}
               </div>
@@ -156,49 +188,70 @@ export default function InternshipDetailPage({ params }: PageProps) {
           </div>
         </div>
 
-        {/* Right Column: Eligibility & 1-Click Apply */}
+        {/* Right Column: Apply, Eligibility & Stats */}
         <div className="space-y-5">
-          {/* Apply CTA Card */}
-          <div className="rounded-2xl border border-primary/30 bg-primary/10 backdrop-blur-md p-6 shadow-xl space-y-4 text-center">
-            <h3 className="text-base font-bold text-foreground">Interested in this Role?</h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Your profile vectors will be verified against prerequisite skills and affirmative action criteria.
-            </p>
-            <Button
-              size="lg"
-              className="w-full gap-2 rounded-xl font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/25 py-3"
-            >
-              <SparklesIcon className="size-4" />
-              <span>Apply with Digital Twin</span>
-            </Button>
+          {/* Apply Card */}
+          <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm space-y-4">
+            <div>
+              <h2 className="text-sm font-semibold text-foreground">Apply for this Internship</h2>
+              <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+                Submit your verified student profile and resume directly to {internship.companyName}.
+              </p>
+            </div>
+
+            {applied ? (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                  <CheckCircle2Icon className="size-4 shrink-0" />
+                  <span>Application submitted for review.</span>
+                </div>
+                <Link
+                  href={ROUTES.student.applications}
+                  className="inline-flex w-full items-center justify-center rounded-xl border border-border bg-muted/40 px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted transition-colors"
+                >
+                  View My Applications
+                </Link>
+              </div>
+            ) : (
+              <Button
+                type="button"
+                onClick={() => setApplied(true)}
+                className="w-full gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold text-xs sm:text-sm h-10 hover:brightness-110 transition-all shadow-xs"
+              >
+                <SendIcon className="size-4" />
+                <span>Apply Now</span>
+              </Button>
+            )}
           </div>
 
           {/* Eligibility Card */}
-          <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 backdrop-blur-md p-6 shadow-xl space-y-4">
-            <h3 className="text-sm font-bold text-foreground border-b border-border/60 pb-3">
-              Prerequisite Eligibility
-            </h3>
+          <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm space-y-4">
+            <h2 className="text-sm font-semibold text-foreground border-b border-border/60 pb-3">
+              Eligibility Criteria
+            </h2>
 
             <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Academic Qualification</span>
-                <span className="font-bold text-foreground">{internship.qualification}</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-muted-foreground">Qualification</span>
+                <span className="font-semibold text-foreground">{internship.qualification}</span>
               </div>
 
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Minimum CGPA Threshold</span>
-                <span className="font-bold text-foreground">{internship.minimumCGPA} / 10.0</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-muted-foreground">Minimum CGPA</span>
+                <span className="font-semibold text-foreground tabular-nums">
+                  {internship.minimumCGPA} / 10.0
+                </span>
               </div>
 
-              <div className="space-y-1.5 pt-1">
+              <div className="space-y-2 pt-1">
                 <span className="text-muted-foreground block">Eligible Disciplines</span>
                 <div className="flex flex-wrap gap-1.5">
-                  {internship.eligibleBranches.map((b) => (
+                  {internship.eligibleBranches.map((branch) => (
                     <span
-                      key={b}
-                      className="rounded-lg border border-border/70 bg-muted/30 px-2 py-0.5 text-[11px] font-medium text-foreground"
+                      key={branch}
+                      className="rounded-lg border border-border bg-muted/30 px-2.5 py-0.5 text-[11px] font-medium text-foreground"
                     >
-                      {b}
+                      {branch}
                     </span>
                   ))}
                 </div>
@@ -206,18 +259,25 @@ export default function InternshipDetailPage({ params }: PageProps) {
             </div>
           </div>
 
-          {/* Real-time Applicant Volume */}
-          <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 backdrop-blur-md p-5 shadow-xl space-y-2 text-xs text-muted-foreground">
-            <div className="flex justify-between">
-              <span>Total Applicants:</span>
-              <strong className="text-foreground">{internship.totalApplications} candidates</strong>
+          {/* Applicant Volume */}
+          <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm space-y-2.5 text-xs">
+            <h2 className="text-sm font-semibold text-foreground border-b border-border/60 pb-2.5 mb-3">
+              Application Summary
+            </h2>
+            <div className="flex justify-between gap-2">
+              <span className="text-muted-foreground">Total Applicants</span>
+              <strong className="text-foreground tabular-nums">
+                {internship.totalApplications} candidates
+              </strong>
             </div>
-            <div className="flex justify-between">
-              <span>Shortlisted so far:</span>
-              <strong className="text-emerald-400">{internship.shortlistedCount} candidates</strong>
+            <div className="flex justify-between gap-2">
+              <span className="text-muted-foreground">Shortlisted</span>
+              <strong className="text-emerald-700 dark:text-emerald-400 tabular-nums">
+                {internship.shortlistedCount} candidates
+              </strong>
             </div>
-            <div className="flex justify-between">
-              <span>Host Sector:</span>
+            <div className="flex justify-between gap-2">
+              <span className="text-muted-foreground">Sector</span>
               <strong className="text-foreground">{internship.sector}</strong>
             </div>
           </div>

@@ -1,28 +1,22 @@
 "use client";
 
+import { useState } from "react";
 import {
+  CheckCircle2Icon,
   CheckIcon,
-  CircleIcon,
-  LockIcon,
-  SparklesIcon,
-  CompassIcon,
-  ArrowRightIcon,
   ClockIcon,
-  LayersIcon,
-  CheckCircle2Icon
+  LockIcon,
 } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
+import { LinkButton } from "@/components/ui/button";
+import { useStudent } from "@/hooks/useStudent";
+import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-
-type StepStatus = "completed" | "current" | "upcoming";
 
 interface RoadmapStep {
   id: number;
   title: string;
   description: string;
-  status: StepStatus;
   skills: string[];
   timeframe: string;
 }
@@ -31,188 +25,220 @@ const ROADMAP: RoadmapStep[] = [
   {
     id: 1,
     title: "Core CS Fundamentals & Logic",
-    description: "Build deep foundations in algorithms, data structures, and foundational programming paradigms.",
-    status: "completed",
-    skills: ["Data Structures", "Algorithms", "JavaScript", "Python", "Git & GitHub"],
+    description:
+      "Build foundations in data structures, algorithms, problem solving, and version control.",
+    skills: ["Data Structures", "Algorithms", "JavaScript", "Python", "Git"],
     timeframe: "Year 1–2",
   },
   {
     id: 2,
-    title: "Modern Frontend & Web Systems",
-    description: "Master React, TypeScript, Next.js App Router, state managers, and enterprise CSS tooling.",
-    status: "current",
-    skills: ["React", "TypeScript", "Tailwind CSS", "Next.js", "REST APIs"],
-    timeframe: "Year 2–3 (Active)",
+    title: "Frontend & Web Development",
+    description:
+      "Build responsive web interfaces using React, TypeScript, Next.js, and modern CSS.",
+    skills: ["React", "TypeScript", "Tailwind CSS", "Next.js", "REST API"],
+    timeframe: "Year 2–3",
   },
   {
     id: 3,
-    title: "Full-Stack & Cloud Architecture",
-    description: "Integrate relational and document databases, Docker containerization, and AWS services.",
-    status: "upcoming",
-    skills: ["Node.js", "PostgreSQL", "AWS Cloud", "Docker", "CI/CD Actions"],
+    title: "Backend, Databases & Cloud",
+    description:
+      "Design APIs, work with SQL and NoSQL databases, and containerize services with Docker.",
+    skills: ["Node.js", "PostgreSQL", "MongoDB", "Docker", "AWS"],
     timeframe: "Year 3",
   },
   {
     id: 4,
-    title: "Enterprise Internship Readiness",
-    description: "Deploy scalable production capstones, undergo mock technical interviews, and clear skill tests.",
-    status: "upcoming",
-    skills: ["System Design", "Microservices", "Agile Sprints", "Code Reviews"],
+    title: "Internship & Production Readiness",
+    description:
+      "Ship end-to-end projects, learn system design basics, and complete technical assessments.",
+    skills: ["System Design", "CI/CD", "Testing", "Code Review"],
     timeframe: "Year 3–4",
   },
   {
     id: 5,
-    title: "Full-Time Placement & Pre-Placement Offer",
-    description: "Convert corporate internship performance into high-value full-time software engineering offers.",
-    status: "upcoming",
-    skills: ["Engineering Leadership", "Distributed Systems", "Product Strategy"],
-    timeframe: "Year 4+",
+    title: "Full-Time Placement Readiness",
+    description:
+      "Convert internship experience into full-time engineering offers through portfolio depth.",
+    skills: ["Architecture", "Distributed Systems", "Technical Communication"],
+    timeframe: "Year 4",
   },
 ];
 
-const completedCount = ROADMAP.filter((s) => s.status === "completed").length;
-const progress = Math.round(((completedCount + 0.5) / ROADMAP.length) * 100);
+function getStorageKey(userId?: string): string {
+  return `internai_roadmap_completed_${userId || "guest"}`;
+}
+
+function loadCompletedIds(userId?: string): number[] {
+  if (typeof window === "undefined") return [1];
+  try {
+    const raw = localStorage.getItem(getStorageKey(userId));
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return [1];
+}
 
 export default function CareerRoadmapPage() {
+  const { student } = useStudent();
+  const [completedIds, setCompletedIds] = useState<number[]>(() =>
+    loadCompletedIds(student?.userId)
+  );
+
+  const studentSkillSet = new Set(
+    (student?.skills ?? [])
+      .map((s) => (typeof s === "string" ? s : String((s as { name?: string })?.name ?? "")))
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean)
+  );
+
+  const toggleStep = (id: number) => {
+    setCompletedIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem(getStorageKey(student?.userId), JSON.stringify(next));
+        } catch {
+          // ignore storage errors
+        }
+      }
+      return next;
+    });
+  };
+
+  const completedCount = completedIds.length;
+  const progress = Math.round((completedCount / ROADMAP.length) * 100);
+  const firstPendingId = ROADMAP.find((s) => !completedIds.includes(s.id))?.id ?? null;
+
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="AI Career Progression Roadmap"
-        description="Structured engineering roadmap tailored to your target roles and current university year."
-      />
-
-      {/* Cyber Hero Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/15 via-primary/5 to-transparent p-6 shadow-xl shadow-primary/5 backdrop-blur-md">
-        <div className="absolute -right-10 -top-10 size-48 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary backdrop-blur-md">
-              <CompassIcon className="size-3.5 text-primary" />
-              <span>Adaptive Engineering Milestone Tracker</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              Personalized Path from Campus to Tier-1 Enterprise
-            </h2>
-            <p className="max-w-2xl text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Every milestone is dynamically prioritized based on hiring trends across Fortune 500 tech partners and your verified assessment accomplishments.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 shrink-0 sm:flex sm:items-center">
-            <div className="rounded-xl border border-primary/30 bg-primary/10 p-3 text-center backdrop-blur-sm">
-              <span className="text-xs text-primary block">Active Milestone</span>
-              <span className="text-sm font-bold text-foreground">Stage 2 of 5</span>
-            </div>
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-center backdrop-blur-sm">
-              <span className="text-xs text-emerald-400 block">Overall Mastery</span>
-              <span className="text-sm font-bold text-emerald-400">{progress}% Complete</span>
-            </div>
-          </div>
+      <PageHeader title="Career Roadmap">
+        <div className="flex items-center gap-2">
+          <LinkButton
+            href={ROUTES.student.skillGap}
+            variant="outline"
+            size="sm"
+            className="rounded-xl font-medium"
+          >
+            View Skill Gap
+          </LinkButton>
         </div>
-      </div>
+      </PageHeader>
 
-      {/* Progress Metric Card */}
-      <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 backdrop-blur-md p-6 space-y-3 shadow-xl">
+      {/* Overall Progress Card */}
+      <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm space-y-3">
         <div className="flex items-center justify-between text-xs sm:text-sm">
-          <span className="font-bold text-foreground">Curriculum & Industry Readiness Progress</span>
-          <span className="font-extrabold text-primary">{progress}% Ready</span>
+          <span className="font-semibold text-foreground">Roadmap Progress</span>
+          <span className="font-semibold text-primary">{progress}% complete</span>
         </div>
-        <div className="h-2.5 w-full rounded-full bg-muted/40 overflow-hidden">
+        <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-primary to-emerald-400 transition-all duration-500"
+            className="h-full rounded-full bg-primary transition-all duration-500"
             style={{ width: `${progress}%` }}
           />
         </div>
-        <div className="flex items-center justify-between text-xs text-muted-foreground pt-1">
-          <span>{completedCount} milestone completed · 1 active in progress · 3 upcoming</span>
-          <span className="font-medium text-foreground">Target Graduation: 2026</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs text-muted-foreground">
+          <span>
+            {completedCount} of {ROADMAP.length} milestones completed · Click a milestone badge to
+            update status
+          </span>
+          <span className="font-medium text-foreground">
+            Class of {student?.graduationYear || 2026}
+          </span>
         </div>
       </div>
 
-      {/* Cyber Timeline */}
-      <div className="relative space-y-0 pl-2">
-        {/* Glowing Connector line */}
-        <div className="absolute left-7 top-8 bottom-8 w-0.5 bg-gradient-to-b from-emerald-500 via-primary to-border/40" />
+      {/* Milestone Timeline */}
+      <div className="relative pl-1">
+        <div className="absolute left-6 top-7 bottom-7 w-px bg-border" />
 
-        <div className="space-y-5">
+        <div className="space-y-4">
           {ROADMAP.map((step) => {
-            const isCompleted = step.status === "completed";
-            const isCurrent = step.status === "current";
+            const isCompleted = completedIds.includes(step.id);
+            const isCurrent = !isCompleted && step.id === firstPendingId;
 
             return (
-              <div key={step.id} className="relative flex items-start gap-5">
-                {/* Step Node */}
-                <div
+              <div key={step.id} className="relative flex items-start gap-4">
+                <button
+                  type="button"
+                  onClick={() => toggleStep(step.id)}
+                  title={isCompleted ? "Mark incomplete" : "Mark completed"}
                   className={cn(
-                    "relative z-10 flex size-10 shrink-0 items-center justify-center rounded-2xl font-bold text-xs shadow-md transition-transform",
+                    "relative z-10 mt-1 flex size-10 shrink-0 items-center justify-center rounded-xl text-xs font-semibold transition-colors cursor-pointer",
                     isCompleted
-                      ? "bg-emerald-500 text-white shadow-emerald-500/20"
+                      ? "bg-emerald-500 text-white"
                       : isCurrent
-                      ? "bg-primary text-primary-foreground shadow-primary/30 ring-4 ring-primary/20 animate-pulse"
-                      : "bg-muted text-muted-foreground border border-border/80"
+                      ? "bg-primary text-primary-foreground ring-4 ring-primary/15"
+                      : "border border-border bg-card text-muted-foreground hover:border-primary/40"
                   )}
                 >
                   {isCompleted ? (
-                    <CheckIcon className="size-5" />
+                    <CheckIcon className="size-4" />
                   ) : isCurrent ? (
-                    <span className="text-xs font-black">{step.id}</span>
+                    <span>{step.id}</span>
                   ) : (
-                    <LockIcon className="size-4" />
+                    <LockIcon className="size-3.5" />
                   )}
-                </div>
+                </button>
 
-                {/* Step Detail Card */}
                 <div
                   className={cn(
-                    "flex-1 overflow-hidden rounded-2xl border backdrop-blur-md p-5 transition-all duration-300",
-                    isCurrent
-                      ? "border-primary/50 bg-card/95 dark:bg-[#0e1322]/95 shadow-xl shadow-primary/5 ring-1 ring-primary/30"
-                      : isCompleted
-                      ? "border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 hover:border-emerald-500/40"
-                      : "border-border/60 bg-card/60 dark:bg-[#0e1322]/60 opacity-80"
+                    "flex-1 rounded-2xl border bg-card p-5 shadow-sm transition-colors",
+                    isCurrent ? "border-primary/40" : "border-border/80"
                   )}
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <h3 className="text-base font-bold text-foreground">{step.title}</h3>
-                      <span
+                  <div className="mb-2 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-sm font-semibold text-foreground">{step.title}</h3>
+                      <button
+                        type="button"
+                        onClick={() => toggleStep(step.id)}
                         className={cn(
-                          "rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
+                          "rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors cursor-pointer",
                           isCompleted
-                            ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                            ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                             : isCurrent
-                            ? "border-primary/30 bg-primary/10 text-primary"
-                            : "border-border/60 bg-muted/40 text-muted-foreground"
+                            ? "border-primary/25 bg-primary/10 text-primary"
+                            : "border-border bg-muted/40 text-muted-foreground hover:text-foreground"
                         )}
                       >
-                        {isCompleted ? "Completed" : isCurrent ? "Active In Progress" : "Upcoming"}
-                      </span>
+                        {isCompleted ? "Completed" : isCurrent ? "In Progress" : "Upcoming"}
+                      </button>
                     </div>
 
-                    <span className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                      <ClockIcon className="size-3 text-primary shrink-0" />
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <ClockIcon className="size-3.5 text-primary/80 shrink-0" />
                       {step.timeframe}
                     </span>
                   </div>
 
-                  <p className="text-xs text-muted-foreground leading-relaxed mb-3.5">
+                  <p className="mb-3.5 text-xs text-muted-foreground leading-relaxed">
                     {step.description}
                   </p>
 
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {step.skills.map((skill) => (
-                      <span
-                        key={skill}
-                        className={cn(
-                          "rounded-lg border px-2.5 py-0.5 text-xs font-medium",
-                          isCurrent
-                            ? "border-primary/25 bg-primary/10 text-primary font-semibold"
-                            : "border-border/60 bg-muted/30 text-muted-foreground"
-                        )}
-                      >
-                        {skill}
-                      </span>
-                    ))}
+                  <div className="flex flex-wrap gap-1.5">
+                    {step.skills.map((skill) => {
+                      const hasSkill = studentSkillSet.has(skill.toLowerCase());
+                      return (
+                        <span
+                          key={skill}
+                          className={cn(
+                            "inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 text-xs font-medium",
+                            hasSkill
+                              ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                              : isCurrent
+                              ? "border-primary/20 bg-primary/8 text-primary"
+                              : "border-border/70 bg-muted/40 text-muted-foreground"
+                          )}
+                        >
+                          {hasSkill && <CheckCircle2Icon className="size-3" />}
+                          {skill}
+                        </span>
+                      );
+                    })}
                   </div>
                 </div>
               </div>

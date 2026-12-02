@@ -8,6 +8,7 @@ export interface IResume extends Document {
   fileSize:    number;
   mimeType:    string;
   isActive:    boolean;
+  analysis?:   Record<string, unknown>;
   uploadedAt:  Date;
   createdAt:   Date;
   updatedAt:   Date;
@@ -22,6 +23,7 @@ const ResumeSchema = new Schema<IResume>(
     fileSize:   { type: Number, required: true },
     mimeType:   { type: String, required: true },
     isActive:   { type: Boolean, default: true },
+    analysis:   { type: Schema.Types.Mixed },
     uploadedAt: { type: Date, default: Date.now },
   },
   { timestamps: true }

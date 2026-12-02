@@ -13,15 +13,15 @@ export function CurrentAllocationCard({ activeAllocation }: { activeAllocation?:
   const [contactSuccess, setContactSuccess] = useState(false);
 
   return (
-    <Card className="rounded-2xl border border-border/80 bg-card/90 p-5 shadow-xs flex flex-col justify-between dark:border-white/[0.08] dark:bg-[#0d1220]">
+    <Card className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm flex flex-col justify-between">
       <div>
-        <div className="flex items-center justify-between border-b border-border/60 pb-3 dark:border-white/[0.08]">
+        <div className="flex items-center justify-between border-b border-border/60 pb-3">
           <div className="flex items-center gap-2">
             <BriefcaseIcon className="size-4 text-orange-500" />
             <h3 className="text-sm font-semibold text-foreground">Current Allocation</h3>
           </div>
-          <span className="rounded-md bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 text-[11px] font-medium text-emerald-500 dark:text-emerald-400">
-            Active
+          <span className="rounded-md bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+            {activeAllocation ? "Active" : "Pending"}
           </span>
         </div>
 

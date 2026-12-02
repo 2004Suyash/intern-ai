@@ -24,10 +24,10 @@ export function TopRecommendationsSection({
           </h3>
         </div>
         <Link
-          href={ROUTES.student.recommendations}
+          href={ROUTES.student.internships}
           className="text-xs font-medium text-orange-500 hover:underline inline-flex items-center gap-1"
         >
-          <span>View all ({recommendations.length})</span>
+          <span>Browse all ({recommendations.length})</span>
           <ArrowRightIcon className="size-3" />
         </Link>
       </div>
@@ -36,7 +36,7 @@ export function TopRecommendationsSection({
         {recommendations.slice(0, 3).map((rec) => (
           <Card
             key={rec.id}
-            className="rounded-2xl border border-border/80 bg-card/90 p-5 shadow-xs flex flex-col justify-between hover:border-orange-500/40 transition-colors dark:border-white/[0.08] dark:bg-[#0d1220]"
+            className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm flex flex-col justify-between hover:border-orange-500/40 transition-colors"
           >
             <div>
               <div className="flex items-start justify-between gap-3">

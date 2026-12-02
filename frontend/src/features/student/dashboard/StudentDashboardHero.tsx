@@ -1,43 +1,41 @@
 "use client";
 
-import { ArrowRightIcon } from "lucide-react";
-import { LinkButton } from "@/components/ui/button";
-import { ROUTES } from "@/lib/constants";
+import { GraduationCapIcon } from "lucide-react";
+import type { Student } from "@/types/student";
 
 interface StudentDashboardHeroProps {
-  fullName: string;
+  student: Student;
 }
 
-export function StudentDashboardHero({ fullName }: StudentDashboardHeroProps) {
-  return (
-    <div className="flex flex-col gap-4 border-b border-border/60 pb-5 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.08]">
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-          Welcome back, {fullName}
-        </h1>
-        <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
-          Track your applications, recommendations, and profile readiness.
-        </p>
-      </div>
+export function StudentDashboardHero({ student }: StudentDashboardHeroProps) {
+  const skillsCount = student.skills?.length ?? 0;
 
-      <div className="flex items-center gap-2.5 shrink-0">
-        <LinkButton
-          href={ROUTES.student.recommendations}
-          variant="outline"
-          size="sm"
-          className="rounded-xl border-border/80 dark:border-white/[0.12] dark:bg-white/[0.03] text-xs font-medium"
-        >
-          Recommendations
-        </LinkButton>
-        <LinkButton
-          href={ROUTES.student.internships}
-          size="sm"
-          className="rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white hover:brightness-110 text-xs font-semibold shadow-xs"
-        >
-          <span>Browse Internships</span>
-          <ArrowRightIcon className="size-3.5 ml-1" />
-        </LinkButton>
-      </div>
+  return (
+    <div className="pb-4 border-b border-border/60">
+      <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-[28px] leading-tight">
+        Welcome back, {student.fullName}
+      </h1>
+
+      <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5 font-medium text-foreground/85">
+          <GraduationCapIcon className="size-4 text-orange-500 shrink-0" />
+          {student.degree} in {student.branch}
+        </span>
+        <span className="text-muted-foreground/40">·</span>
+        <span>{student.university}</span>
+        <span className="text-muted-foreground/40">·</span>
+        <span className="font-medium text-foreground/85 tabular-nums">
+          CGPA {student.cgpa ? student.cgpa.toFixed(1) : "—"}
+        </span>
+        {skillsCount > 0 && (
+          <>
+            <span className="text-muted-foreground/40">·</span>
+            <span>{skillsCount} skills</span>
+          </>
+        )}
+        <span className="text-muted-foreground/40">·</span>
+        <span>Class of {student.graduationYear}</span>
+      </p>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { Recommendation } from "../models/Recommendation";
 import { Resume } from "../models/Resume";
 import { AppError } from "../middleware/errorMiddleware";
 import { deleteCvFromS3, getCvSignedUrl, uploadCvToS3 } from "./s3Service";
+import { parseAndAnalyzeResume } from "./resumeParserService";
 
 function calcCompletion(s: Partial<IStudent>): number {
   let score = 0;
@@ -48,18 +49,19 @@ export async function uploadStudentResume(userId: string, file: Express.Multer.F
   const student = await Student.findOne({ userId });
   if (!student) throw new AppError("Student profile not found", 404, "NOT_FOUND");
 
+  const analysis = parseAndAnalyzeResume(file.buffer, file.mimetype, file.originalname);
   const previousKey = student.resumeKey;
-  const resumeKey = await uploadCvToS3(String(student._id), file);
+  const key = await uploadCvToS3(String(student._id), file);
 
-  if (previousKey && previousKey !== resumeKey) {
+  if (previousKey && previousKey !== resumeKeySafe(key)) {
     await deleteCvFromS3(previousKey);
   }
 
   const now = new Date();
-  student.resumeKey = resumeKey;
+  student.resumeKey = key;
   student.resumeOriginalName = file.originalname;
   student.resumeUpdatedAt = now;
-  student.resumeUrl = resumeKey;
+  student.resumeUrl = key;
   student.profileCompletion = calcCompletion(student);
   await student.save();
 
@@ -68,26 +70,32 @@ export async function uploadStudentResume(userId: string, file: Express.Multer.F
     studentId: student._id,
     userId,
     fileName: file.originalname,
-    filePath: resumeKey,
+    filePath: key,
     fileSize: file.size,
     mimeType: file.mimetype,
     isActive: true,
+    analysis,
     uploadedAt: now,
   });
 
-  const previewUrl = await getCvSignedUrl(resumeKey);
+  const previewUrl = await getCvSignedUrl(key);
 
   return {
-    resumeKey,
+    resumeKey: key,
     fileName: file.originalname,
     updatedAt: now,
     previewUrl,
+    analysis,
   };
+}
+
+function resumeKeySafe(key: string): string {
+  return key;
 }
 
 export async function getStudentResume(userId: string) {
   const student = await Student.findOne({ userId })
-    .select("resumeKey resumeOriginalName resumeUpdatedAt")
+    .select("_id resumeKey resumeOriginalName resumeUpdatedAt")
     .lean();
   if (!student) throw new AppError("Student profile not found", 404, "NOT_FOUND");
 
@@ -97,15 +105,24 @@ export async function getStudentResume(userId: string) {
       fileName: null,
       updatedAt: null,
       previewUrl: null,
+      analysis: null,
     };
   }
 
-  const previewUrl = await getCvSignedUrl(student.resumeKey);
+  const [previewUrl, activeResume] = await Promise.all([
+    getCvSignedUrl(student.resumeKey),
+    Resume.findOne({ studentId: student._id, isActive: true })
+      .sort({ uploadedAt: -1 })
+      .select("analysis")
+      .lean(),
+  ]);
+
   return {
     resumeKey: student.resumeKey,
     fileName: student.resumeOriginalName ?? "resume.pdf",
     updatedAt: student.resumeUpdatedAt ?? null,
     previewUrl,
+    analysis: activeResume?.analysis ?? null,
   };
 }
 
