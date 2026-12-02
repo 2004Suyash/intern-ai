@@ -5,6 +5,8 @@ import {
   Building2Icon,
   CalendarIcon,
   ClockIcon,
+  FileTextIcon,
+  MessageSquareTextIcon,
 } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { StatusBadge } from "@/components/common/StatusBadge";
@@ -14,6 +16,7 @@ import { LinkButton } from "@/components/ui/button";
 import { useApplications } from "@/hooks/useApplications";
 import { ROUTES } from "@/lib/constants";
 import { formatRelativeTime } from "@/lib/formatters";
+import { buildFallbackApplicantDetails } from "@/services/applicationStore";
 import { cn } from "@/lib/utils";
 import type { ApplicationStatus } from "@/types/application";
 
@@ -27,20 +30,11 @@ const TABS: { label: string; value: ApplicationStatus | "all" }[] = [
   { label: "Withdrawn", value: "Withdrawn" },
 ];
 
-const STATUS_BORDER: Record<string, string> = {
-  Allocated: "border-l-4 border-l-emerald-500",
-  Shortlisted: "border-l-4 border-l-blue-500",
-  Applied: "border-l-4 border-l-amber-500",
-  Rejected: "border-l-4 border-l-rose-500",
-  Waitlisted: "border-l-4 border-l-violet-500",
-  Withdrawn: "border-l-4 border-l-zinc-400",
-};
-
 export default function ApplicationsPage() {
   const { applications, statusFilter, setStatusFilter, counts } = useApplications();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-10">
       <PageHeader title="Applications">
         <div className="flex items-center gap-2">
           <span className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-xs">
@@ -77,9 +71,7 @@ export default function ApplicationsPage() {
                 <span
                   className={cn(
                     "rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none",
-                    isActive
-                      ? "bg-white/20 text-white"
-                      : "bg-muted text-foreground"
+                    isActive ? "bg-white/20 text-white" : "bg-muted text-foreground"
                   )}
                 >
                   {count}
@@ -94,7 +86,11 @@ export default function ApplicationsPage() {
       {applications.length === 0 ? (
         <div className="rounded-2xl border border-border/80 bg-card shadow-sm">
           <EmptyState
-            title={statusFilter === "all" ? "No applications yet" : `No ${statusFilter.toLowerCase()} applications`}
+            title={
+              statusFilter === "all"
+                ? "No applications yet"
+                : `No ${statusFilter.toLowerCase()} applications`
+            }
             description={
               statusFilter === "all"
                 ? "Explore open internships and submit an application to track its progress here."
@@ -105,7 +101,7 @@ export default function ApplicationsPage() {
               <LinkButton
                 href={ROUTES.student.internships}
                 size="sm"
-                className="gap-1.5 rounded-xl font-semibold bg-primary hover:bg-primary/90 text-primary-foreground"
+                className="gap-1.5 rounded-xl font-semibold bg-gradient-to-r from-orange-500 to-amber-500 text-white hover:brightness-110"
               >
                 <span>Browse Internships</span>
                 <ArrowRightIcon className="size-3.5" />
@@ -114,37 +110,34 @@ export default function ApplicationsPage() {
           </EmptyState>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           {applications.map((app) => {
-            const borderAccent = STATUS_BORDER[app.status] || "border-l-4 border-l-primary";
             const initial = app.companyName?.slice(0, 2).toUpperCase() || "IN";
+            const details = buildFallbackApplicantDetails(app);
 
             return (
               <div
                 key={app.id}
-                className={cn(
-                  "group rounded-2xl border border-border/80 bg-card p-5 shadow-sm transition-colors hover:border-primary/40",
-                  borderAccent
-                )}
+                className="group rounded-2xl border border-border/80 bg-card p-5 shadow-sm transition-colors hover:border-orange-500/40"
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   {/* Role Details */}
                   <div className="flex items-start gap-3.5 flex-1 min-w-0">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary text-xs font-bold">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-muted/50 text-foreground text-xs font-bold">
                       {initial}
                     </div>
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="truncate text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
+                        <h3 className="truncate text-sm font-semibold text-foreground group-hover:text-orange-500 transition-colors">
                           {app.internshipTitle}
                         </h3>
                         <StatusBadge status={app.status} />
                       </div>
 
-                      <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground">
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                         <span className="flex items-center gap-1 font-medium text-foreground/85">
-                          <Building2Icon className="size-3.5 shrink-0 text-primary/80" />
+                          <Building2Icon className="size-3.5 shrink-0 text-orange-500" />
                           {app.companyName}
                         </span>
                         <span>·</span>
@@ -161,10 +154,29 @@ export default function ApplicationsPage() {
                             </span>
                           </>
                         )}
+                        {details.cvFileName && (
+                          <>
+                            <span>·</span>
+                            <span className="inline-flex items-center gap-1 text-foreground/80">
+                              <FileTextIcon className="size-3.5 shrink-0 text-orange-500" />
+                              {details.cvFileName}
+                            </span>
+                          </>
+                        )}
                       </div>
 
+                      {/* Company Remark / Note */}
+                      {app.notes && (
+                        <div className="mt-2.5 flex items-start gap-2 rounded-xl border border-border/70 bg-muted/30 px-3 py-2 text-xs text-foreground">
+                          <MessageSquareTextIcon className="size-3.5 text-orange-500 shrink-0 mt-0.5" />
+                          <p className="line-clamp-2">
+                            <span className="font-semibold">Company Remark:</span> {app.notes}
+                          </p>
+                        </div>
+                      )}
+
                       {/* Pipeline Stepper */}
-                      <div className="mt-3.5 flex items-center gap-2">
+                      <div className="mt-3 flex items-center gap-2">
                         <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                           <span className="flex size-4 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold text-[9px]">
                             ✓
@@ -224,7 +236,7 @@ export default function ApplicationsPage() {
                     <LinkButton
                       href={`/student/applications/${app.id}`}
                       size="sm"
-                      className="gap-1.5 rounded-xl font-semibold bg-primary hover:bg-primary/90 text-primary-foreground"
+                      className="gap-1.5 rounded-xl font-semibold bg-gradient-to-r from-orange-500 to-amber-500 text-white hover:brightness-110 shadow-xs"
                     >
                       <span>View Details</span>
                       <ArrowRightIcon className="size-3.5" />

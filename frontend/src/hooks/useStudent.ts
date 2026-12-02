@@ -3,9 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Student } from "@/types/student";
 import { mockStudents } from "@/data/students";
-import { mockApplications } from "@/data/applications";
 import { mockRecommendations } from "@/data/recommendations";
-import { mockAllocations } from "@/data/allocations";
 import { mockAssessmentResults } from "@/data/assessments";
 import { mockSuitabilityResults } from "@/data/suitability";
 import { mockReadinessProfiles } from "@/data/readiness";
@@ -18,6 +16,11 @@ import {
   saveLocalStudentAvatar,
   saveLocalStudentProfile,
 } from "@/services/auth/localAuthStorage";
+import {
+  APPLICATIONS_CHANGED_EVENT,
+  buildAllocationFromApplication,
+  getMergedStudentApplications,
+} from "@/services/applicationStore";
 
 function toStringList(items: unknown, fallback: string[]): string[] {
   if (!Array.isArray(items)) return fallback;
@@ -115,6 +118,13 @@ export function useStudent() {
   const user = useAuthStore((s) => s.user);
   const updateUser = useAuthStore((s) => s.updateUser);
   const [liveStudent, setLiveStudent] = useState<Record<string, unknown> | null>(null);
+  const [appRevision, setAppRevision] = useState(0);
+
+  useEffect(() => {
+    const onChanged = () => setAppRevision((r) => r + 1);
+    window.addEventListener(APPLICATIONS_CHANGED_EVENT, onChanged);
+    return () => window.removeEventListener(APPLICATIONS_CHANGED_EVENT, onChanged);
+  }, []);
 
   const localBaseStudent = useMemo<Student | null>(() => {
     if (!user) return null;
@@ -214,19 +224,22 @@ export function useStudent() {
   );
 
   const applications = useMemo(() => {
-    const list = mockApplications.filter((a) => a.studentId === student?.id);
-    return list.length > 0 ? list : mockApplications.slice(0, 4);
-  }, [student?.id]);
+    void appRevision;
+    return getMergedStudentApplications(student?.id, student?.email);
+  }, [student?.id, student?.email, appRevision]);
 
   const recommendations = useMemo(() => {
     const list = mockRecommendations.filter((r) => r.studentId === student?.id);
     return list.length > 0 ? list : mockRecommendations.slice(0, 5);
   }, [student?.id]);
 
-  const allocations = useMemo(() => {
-    const list = mockAllocations.filter((a) => a.studentId === student?.id);
-    return list.length > 0 ? list : mockAllocations.slice(0, 2);
-  }, [student?.id]);
+  const allocations = useMemo(
+    () =>
+      applications
+        .filter((a) => a.status === "Allocated")
+        .map(buildAllocationFromApplication),
+    [applications]
+  );
 
   const activeAllocation = useMemo(
     () => allocations.find((a) => a.status === "Approved") ?? allocations[0] ?? null,

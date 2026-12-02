@@ -15,9 +15,10 @@ export default function CompanyDashboardPage() {
   const { company, stats, internships, applications, allocations } = useCompany();
 
   const pipeline = useMemo(() => {
-    const applied = applications.filter((a) => a.status === "Applied").length || 3;
-    const shortlisted = applications.filter((a) => a.status === "Shortlisted").length || 2;
-    const allocated = allocations.length || 1;
+    const applied = applications.filter((a) => a.status === "Applied").length;
+    const shortlisted = applications.filter((a) => a.status === "Shortlisted").length;
+    const allocated =
+      applications.filter((a) => a.status === "Allocated").length || allocations.length;
     const total = applied + shortlisted + allocated;
     return { applied, shortlisted, allocated, total };
   }, [applications, allocations]);

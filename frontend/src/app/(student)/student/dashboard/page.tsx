@@ -1,7 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
+import Link from "next/link";
+import { CheckCircle2Icon, XCircleIcon, ArrowRightIcon } from "lucide-react";
 import { EmptyState } from "@/components/common/EmptyState";
+import { StatusBadge } from "@/components/common/StatusBadge";
+import { ROUTES } from "@/lib/constants";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useStudent } from "@/hooks/useStudent";
 import { AiAnalysisToolsCard } from "@/features/student/dashboard/AiAnalysisToolsCard";
@@ -60,6 +64,12 @@ export default function StudentDashboardPage() {
     );
   }, [assessmentResults]);
 
+  const latestDecision = useMemo(
+    () =>
+      applications.find((a) => ["Allocated", "Shortlisted", "Rejected"].includes(a.status)) ?? null,
+    [applications]
+  );
+
   if (!student) {
     return (
       <EmptyState
@@ -86,6 +96,59 @@ export default function StudentDashboardPage() {
     <div className="space-y-5 pb-10">
       {/* Executive Header */}
       <StudentDashboardHero student={student} />
+
+      {/* Company Decision Update Banner */}
+      {latestDecision && (
+        <div
+          className={
+            latestDecision.status === "Rejected"
+              ? "flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/5 p-4 shadow-xs"
+              : "flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-4 shadow-xs"
+          }
+        >
+          <div className="flex items-start gap-3 min-w-0">
+            {latestDecision.status === "Rejected" ? (
+              <XCircleIcon className="size-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+            ) : (
+              <CheckCircle2Icon className="size-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+            )}
+            <div className="min-w-0 space-y-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-xs sm:text-sm font-semibold text-foreground">
+                  {latestDecision.companyName}{" "}
+                  {latestDecision.status === "Allocated"
+                    ? "approved your application"
+                    : latestDecision.status === "Shortlisted"
+                    ? "shortlisted your application"
+                    : "updated your application"}{" "}
+                  for {latestDecision.internshipTitle}
+                </p>
+                <StatusBadge status={latestDecision.status} />
+              </div>
+              {latestDecision.notes && (
+                <p className="text-xs text-muted-foreground">
+                  <strong className="text-foreground">Company remark:</strong>{" "}
+                  {latestDecision.notes}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <Link
+            href={
+              latestDecision.status === "Allocated"
+                ? ROUTES.student.allocations
+                : `${ROUTES.student.applications}/${latestDecision.id}`
+            }
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted transition-colors shrink-0"
+          >
+            <span>
+              {latestDecision.status === "Allocated" ? "View Allocation" : "View Details"}
+            </span>
+            <ArrowRightIcon className="size-3.5" />
+          </Link>
+        </div>
+      )}
 
       {/* Top KPI Cards */}
       <StudentMetricsOverview

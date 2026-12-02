@@ -8,8 +8,13 @@ import { createNotification } from "../services/notificationService";
 import { Student } from "../models/Student";
 
 export const applyForInternship = asyncHandler(async (req: Request, res: Response) => {
-  const { internshipId, resumeId } = req.body;
-  const application = await appService.applyForInternship(req.user!.userId, internshipId, resumeId);
+  const { internshipId, resumeId, applicantDetails } = req.body;
+  const application = await appService.applyForInternship(
+    req.user!.userId,
+    internshipId,
+    resumeId,
+    applicantDetails
+  );
   sendCreated(res, application, "Application submitted successfully");
 });
 

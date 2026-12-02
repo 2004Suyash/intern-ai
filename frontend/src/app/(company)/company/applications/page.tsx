@@ -2,8 +2,15 @@
 
 import { useState } from "react";
 import {
-  PageHeader
-} from "@/components/common/PageHeader";
+  ArrowRightIcon,
+  BriefcaseIcon,
+  CalendarIcon,
+  FileTextIcon,
+  GraduationCapIcon,
+  MailIcon,
+  MessageSquareTextIcon,
+} from "lucide-react";
+import { PageHeader } from "@/components/common/PageHeader";
 import { SearchInput } from "@/components/common/SearchInput";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { ScoreCircle } from "@/components/common/ScoreBar";
@@ -11,22 +18,16 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { LinkButton } from "@/components/ui/button";
 import { useCompany } from "@/hooks/useCompany";
 import { formatRelativeTime } from "@/lib/formatters";
+import { buildFallbackApplicantDetails } from "@/services/applicationStore";
 import { cn } from "@/lib/utils";
 import type { ApplicationStatus } from "@/types/application";
-import {
-  SparklesIcon,
-  UsersIcon,
-  CalendarIcon,
-  ArrowRightIcon,
-  Building2Icon,
-  CheckCircle2Icon
-} from "lucide-react";
 
 const TABS: { label: string; value: ApplicationStatus | "all" }[] = [
   { label: "All Applicants", value: "all" },
   { label: "Applied", value: "Applied" },
   { label: "Shortlisted", value: "Shortlisted" },
   { label: "Allocated", value: "Allocated" },
+  { label: "Waitlisted", value: "Waitlisted" },
   { label: "Rejected", value: "Rejected" },
 ];
 
@@ -36,77 +37,61 @@ export default function CompanyApplicationsPage() {
   const [tab, setTab] = useState<ApplicationStatus | "all">("all");
 
   const filtered = applications.filter((a) => {
+    const details = buildFallbackApplicantDetails(a);
     const matchTab = tab === "all" || a.status === tab;
+    const q = search.toLowerCase();
     const matchSearch =
       !search ||
-      a.studentName.toLowerCase().includes(search.toLowerCase()) ||
-      a.internshipTitle.toLowerCase().includes(search.toLowerCase());
+      a.studentName.toLowerCase().includes(q) ||
+      a.internshipTitle.toLowerCase().includes(q) ||
+      details.email.toLowerCase().includes(q) ||
+      details.degreeName.toLowerCase().includes(q);
     return matchTab && matchSearch;
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 pb-10">
       <PageHeader
         title="Application Reviews"
-        description={`Manage and evaluate ${applications.length} submitted candidate application${applications.length !== 1 ? "s" : ""}.`}
+        description={`Review candidate profiles, uploaded CVs, and issue approval or rejection remarks (${applications.length} total).`}
       />
 
-      {/* Cyber Hero Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/15 via-primary/5 to-transparent p-6 shadow-xl shadow-primary/5 backdrop-blur-md">
-        <div className="absolute -right-10 -top-10 size-48 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary backdrop-blur-md">
-              <SparklesIcon className="size-3.5 text-primary" />
-              <span>Real-Time Corporate Applicant Pipeline</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              Candidate Screening & Decision Management
-            </h2>
-            <p className="max-w-2xl text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Review AI match assessments, inspect candidate project links, and issue shortlist or allocation decisions directly.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-400">
-              <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
-              Auto-Rank Enabled
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Filters & Search */}
-      <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card/85 dark:bg-[#0e1322]/85 p-5 backdrop-blur-md space-y-4">
+      {/* Search & Filter Tabs */}
+      <div className="rounded-2xl border border-border/80 bg-card p-4 sm:p-5 shadow-sm space-y-4">
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search by candidate name or internship title…"
+          placeholder="Search by candidate name, email, degree, or internship role..."
           className="max-w-md w-full"
         />
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {TABS.map((t) => {
-            const count = t.value === "all" ? applications.length : applications.filter((a) => a.status === t.value).length;
+            const count =
+              t.value === "all"
+                ? applications.length
+                : applications.filter((a) => a.status === t.value).length;
             const isActive = tab === t.value;
 
             return (
               <button
                 key={t.value}
+                type="button"
                 onClick={() => setTab(t.value)}
                 className={cn(
-                  "flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all",
+                  "flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer",
                   isActive
-                    ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
+                    ? "bg-primary text-primary-foreground shadow-xs"
                     : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >
                 <span>{t.label}</span>
                 <span
                   className={cn(
-                    "rounded-full px-1.5 py-0.2 text-[10px] font-bold",
-                    isActive ? "bg-white/20 text-white" : "bg-card border border-border text-foreground"
+                    "rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums",
+                    isActive
+                      ? "bg-white/20 text-white"
+                      : "bg-card border border-border text-foreground"
                   )}
                 >
                   {count}
@@ -119,55 +104,101 @@ export default function CompanyApplicationsPage() {
 
       {/* Applications List */}
       {filtered.length === 0 ? (
-        <EmptyState
-          title="No applications found"
-          description="Try broadening your search or switching to another status tab."
-        />
+        <div className="rounded-2xl border border-border/80 bg-card shadow-sm">
+          <EmptyState
+            title="No applications found"
+            description="No candidate applications match your current filter or search."
+          />
+        </div>
       ) : (
         <div className="space-y-3">
           {filtered.map((app) => {
             const initials = app.studentName?.slice(0, 2).toUpperCase() || "ST";
+            const details = buildFallbackApplicantDetails(app);
 
             return (
               <div
                 key={app.id}
-                className="group relative overflow-hidden rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 backdrop-blur-md p-5 transition-all duration-300 hover:border-primary/40 hover:shadow-xl"
+                className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm transition-colors hover:border-orange-500/40"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                   <div className="flex items-start gap-3.5 min-w-0 flex-1">
-                    <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 border border-primary/25 text-primary font-bold text-sm shrink-0 shadow-sm">
+                    <div className="flex size-11 items-center justify-center rounded-xl border border-border bg-muted/50 text-foreground font-bold text-sm shrink-0">
                       {initials}
                     </div>
 
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex items-center gap-2.5 flex-wrap">
-                        <h4 className="text-base font-bold text-foreground truncate group-hover:text-primary transition-colors">
+                        <h3 className="text-sm sm:text-base font-bold text-foreground truncate">
                           {app.studentName}
-                        </h4>
+                        </h3>
                         <StatusBadge status={app.status} />
+                        <span className="rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground">
+                          {details.experienceType}
+                        </span>
                       </div>
 
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        Applied for <strong className="text-foreground/90">{app.internshipTitle}</strong> · {formatRelativeTime(app.appliedAt)}
+                      <p className="text-xs text-muted-foreground">
+                        Applied for <strong className="text-foreground">{app.internshipTitle}</strong>
+                        <span className="mx-1.5">·</span>
+                        <span className="inline-flex items-center gap-1">
+                          <CalendarIcon className="size-3" />
+                          {formatRelativeTime(app.appliedAt)}
+                        </span>
                       </p>
+
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground pt-0.5">
+                        {details.email && (
+                          <span className="inline-flex items-center gap-1">
+                            <MailIcon className="size-3 text-orange-500" />
+                            {details.email}
+                          </span>
+                        )}
+                        <span className="inline-flex items-center gap-1">
+                          <GraduationCapIcon className="size-3 text-orange-500" />
+                          {details.degreeName} · {details.branch}
+                          {details.cgpa > 0 ? ` (${details.cgpa} CGPA)` : ""}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <BriefcaseIcon className="size-3 text-orange-500" />
+                          {details.experienceType}
+                        </span>
+                        {details.cvFileName && (
+                          <span className="inline-flex items-center gap-1 text-foreground font-medium">
+                            <FileTextIcon className="size-3 text-emerald-600 dark:text-emerald-400" />
+                            {details.cvFileName}
+                          </span>
+                        )}
+                      </div>
+
+                      {app.notes && (
+                        <div className="mt-2 inline-flex items-start gap-1.5 rounded-lg border border-border/70 bg-muted/30 px-2.5 py-1.5 text-[11px] text-foreground">
+                          <MessageSquareTextIcon className="size-3.5 text-orange-500 shrink-0 mt-0.5" />
+                          <span>
+                            <strong>Remark:</strong> {app.notes}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-border/50">
-                    <div className="flex items-center gap-2 text-right">
+                  <div className="flex items-center justify-between lg:justify-end gap-4 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-border/50">
+                    <div className="flex items-center gap-2">
                       <ScoreCircle score={app.matchScore} size="sm" />
-                      <div className="text-left hidden sm:block">
+                      <div className="text-left">
                         <span className="text-[10px] text-muted-foreground block">AI Match</span>
-                        <span className="text-xs font-bold text-foreground">{app.matchScore}%</span>
+                        <span className="text-xs font-bold text-foreground tabular-nums">
+                          {app.matchScore}%
+                        </span>
                       </div>
                     </div>
 
                     <LinkButton
                       href={`/company/applications/${app.id}`}
                       size="sm"
-                      className="gap-1.5 rounded-xl font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/20"
+                      className="gap-1.5 rounded-xl font-semibold bg-gradient-to-r from-orange-500 to-amber-500 text-white hover:brightness-110 shadow-xs"
                     >
-                      <span>Review Details</span>
+                      <span>Review Candidate</span>
                       <ArrowRightIcon className="size-3.5" />
                     </LinkButton>
                   </div>

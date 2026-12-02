@@ -4,12 +4,16 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Company } from "@/types/company";
 import { mockCompanies } from "@/data/companies";
 import { mockInternships } from "@/data/internships";
-import { mockApplications } from "@/data/applications";
-import { mockAllocations } from "@/data/allocations";
 import { useAuthStore } from "@/store/authStore";
 import { companyApiService } from "@/services/api/companyApiService";
 import { ensureBackendAccessToken } from "@/services/auth/sessionSync";
 import { saveLocalCompanyProfile } from "@/services/auth/localAuthStorage";
+import {
+  APPLICATIONS_CHANGED_EVENT,
+  getMergedCompanyApplications,
+  normalizeBackendApplication,
+} from "@/services/applicationStore";
+import type { Application } from "@/types/application";
 
 function normalizeCompanyRecord(raw: Record<string, unknown>, base: Company): Company {
   const resolvedLogo =
@@ -57,6 +61,14 @@ export function useCompany() {
   const user = useAuthStore((s) => s.user);
   const updateUser = useAuthStore((s) => s.updateUser);
   const [liveCompany, setLiveCompany] = useState<Record<string, unknown> | null>(null);
+  const [appRevision, setAppRevision] = useState(0);
+  const [backendApps, setBackendApps] = useState<Application[]>([]);
+
+  useEffect(() => {
+    const onChanged = () => setAppRevision((r) => r + 1);
+    window.addEventListener(APPLICATIONS_CHANGED_EVENT, onChanged);
+    return () => window.removeEventListener(APPLICATIONS_CHANGED_EVENT, onChanged);
+  }, []);
 
   const localBaseCompany = useMemo<Company | null>(() => {
     if (!user) return null;
@@ -113,6 +125,13 @@ export function useCompany() {
         if (active && res?.data) {
           setLiveCompany(res.data);
         }
+
+        const appsRes = (await companyApiService.getApplications({ limit: 50 })) as {
+          data?: Record<string, unknown>[];
+        };
+        if (active && Array.isArray(appsRes?.data)) {
+          setBackendApps(appsRes.data.map(normalizeBackendApplication));
+        }
       } catch {
         // Keep local normalized fallback if backend fetch fails
       }
@@ -132,19 +151,60 @@ export function useCompany() {
   }, [localBaseCompany, liveCompany, user]);
 
   const internships = useMemo(() => {
-    const list = mockInternships.filter((i) => i.companyId === company?.id);
+    const companyNameLower = company?.companyName?.trim().toLowerCase();
+    const list = mockInternships.filter(
+      (i) =>
+        i.companyId === company?.id ||
+        (companyNameLower && i.companyName.trim().toLowerCase() === companyNameLower)
+    );
     return list.length > 0 ? list : mockInternships.slice(0, 3);
-  }, [company?.id]);
+  }, [company?.id, company?.companyName]);
 
   const applications = useMemo(() => {
-    const list = mockApplications.filter((a) => a.companyId === company?.id);
-    return list.length > 0 ? list : mockApplications.slice(0, 5);
-  }, [company?.id]);
+    void appRevision;
+    const mergedLocal = getMergedCompanyApplications(company?.id, company?.companyName);
+    const seen = new Set(mergedLocal.map((a) => a.id));
+    return [...mergedLocal, ...backendApps.filter((a) => !seen.has(a.id))];
+  }, [company?.id, company?.companyName, backendApps, appRevision]);
 
-  const allocations = useMemo(() => {
-    const list = mockAllocations.filter((a) => a.companyId === company?.id);
-    return list.length > 0 ? list : mockAllocations.slice(0, 3);
-  }, [company?.id]);
+  const allocations = useMemo(
+    () =>
+      applications
+        .filter((a) => a.status === "Allocated")
+        .map((a) => ({
+          id: `alloc_${a.id}`,
+          studentId: a.studentId,
+          studentName: a.studentName,
+          internshipId: a.internshipId,
+          internshipTitle: a.internshipTitle,
+          companyId: a.companyId,
+          companyName: a.companyName,
+          location: "India",
+          workMode: "Hybrid",
+          startDate: a.appliedAt,
+          endDate: a.updatedAt,
+          stipend: 20000,
+          matchScore: a.matchScore,
+          scoreBreakdown: {
+            skillMatch: a.scoreBreakdown.skillMatch,
+            qualification: a.scoreBreakdown.qualification,
+            location: a.scoreBreakdown.location,
+            interest: a.scoreBreakdown.interest,
+            experience: a.scoreBreakdown.experience,
+            overall: a.scoreBreakdown.overall,
+          },
+          allocationRound: 1,
+          allocatedAt: a.updatedAt,
+          status: "Approved" as const,
+          isConfirmed: true,
+          selectionReasons: a.matchedSkills?.length
+            ? [`Matched skills: ${a.matchedSkills.join(", ")}`]
+            : ["Approved by hiring team"],
+          createdAt: a.appliedAt,
+          updatedAt: a.updatedAt,
+        })),
+    [applications]
+  );
 
   const updateAvatar = useCallback(
     async (avatarUrl: string) => {
@@ -221,7 +281,7 @@ export function useCompany() {
       activeInternships: internships.filter((i) => i.status === "Active").length,
       totalApplications: applications.length,
       shortlistedCount: applications.filter((a) => a.status === "Shortlisted").length,
-      allocatedCount: allocations.filter((a) => a.status === "Approved").length,
+      allocatedCount: applications.filter((a) => a.status === "Allocated").length,
       availableSeats: internships.reduce((sum, i) => sum + i.availableSeats, 0),
     },
   };

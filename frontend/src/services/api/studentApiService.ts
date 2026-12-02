@@ -25,8 +25,15 @@ export const studentApiService = {
   getMyApplications: (params?: { page?: number; limit?: number; status?: string }) =>
     api.get("/applications/my", params),
 
-  applyForInternship: (internshipId: string, resumeId?: string) =>
-    api.post("/applications", { internshipId, resumeId }),
+  applyForInternship: (
+    internshipId: string,
+    payload?: { resumeId?: string; applicantDetails?: Record<string, unknown> }
+  ) =>
+    api.post("/applications", {
+      internshipId,
+      resumeId: payload?.resumeId,
+      applicantDetails: payload?.applicantDetails,
+    }),
 
   withdrawApplication: (id: string) =>
     api.put(`/applications/${id}/withdraw`),

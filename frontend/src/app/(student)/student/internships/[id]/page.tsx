@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeftIcon,
@@ -14,10 +14,16 @@ import {
 } from "lucide-react";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { EmptyState } from "@/components/common/EmptyState";
-import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/ui/button";
 import { useInternship } from "@/hooks/useInternships";
+import { useStudent } from "@/hooks/useStudent";
 import { formatDate, formatStipendRange } from "@/lib/formatters";
 import { ROUTES } from "@/lib/constants";
+import {
+  APPLICATIONS_CHANGED_EVENT,
+  hasStudentAppliedToInternship,
+} from "@/services/applicationStore";
+import type { Application } from "@/types/application";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -26,7 +32,20 @@ interface PageProps {
 export default function InternshipDetailPage({ params }: PageProps) {
   const { id } = use(params);
   const internship = useInternship(id);
-  const [applied, setApplied] = useState(false);
+  const { student } = useStudent();
+
+  const [submittedApp, setSubmittedApp] = useState<Application | null>(() =>
+    hasStudentAppliedToInternship(id, student?.id, student?.email)
+  );
+
+  useEffect(() => {
+    const sync = () => {
+      setSubmittedApp(hasStudentAppliedToInternship(id, student?.id, student?.email));
+    };
+    sync();
+    window.addEventListener(APPLICATIONS_CHANGED_EVENT, sync);
+    return () => window.removeEventListener(APPLICATIONS_CHANGED_EVENT, sync);
+  }, [id, student?.id, student?.email]);
 
   if (!internship) {
     return (
@@ -195,32 +214,42 @@ export default function InternshipDetailPage({ params }: PageProps) {
             <div>
               <h2 className="text-sm font-semibold text-foreground">Apply for this Internship</h2>
               <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-                Submit your verified student profile and resume directly to {internship.companyName}.
+                Complete the application form with your education details, experience, and CV for {internship.companyName}.
               </p>
             </div>
 
-            {applied ? (
+            {submittedApp ? (
               <div className="space-y-3">
-                <div className="flex items-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                  <CheckCircle2Icon className="size-4 shrink-0" />
-                  <span>Application submitted for review.</span>
+                <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3.5 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                      <CheckCircle2Icon className="size-4 shrink-0" />
+                      Application Submitted
+                    </span>
+                    <StatusBadge status={submittedApp.status} />
+                  </div>
+                  {submittedApp.notes && (
+                    <p className="text-[11px] text-foreground/85 pt-1 border-t border-emerald-500/20">
+                      <strong>Company Note:</strong> {submittedApp.notes}
+                    </p>
+                  )}
                 </div>
+
                 <Link
-                  href={ROUTES.student.applications}
+                  href={`${ROUTES.student.applications}/${submittedApp.id}`}
                   className="inline-flex w-full items-center justify-center rounded-xl border border-border bg-muted/40 px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted transition-colors"
                 >
-                  View My Applications
+                  Track Application Status
                 </Link>
               </div>
             ) : (
-              <Button
-                type="button"
-                onClick={() => setApplied(true)}
+              <LinkButton
+                href={`${ROUTES.student.internships}/${internship.id}/apply`}
                 className="w-full gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold text-xs sm:text-sm h-10 hover:brightness-110 transition-all shadow-xs"
               >
                 <SendIcon className="size-4" />
                 <span>Apply Now</span>
-              </Button>
+              </LinkButton>
             )}
           </div>
 
@@ -267,7 +296,7 @@ export default function InternshipDetailPage({ params }: PageProps) {
             <div className="flex justify-between gap-2">
               <span className="text-muted-foreground">Total Applicants</span>
               <strong className="text-foreground tabular-nums">
-                {internship.totalApplications} candidates
+                {internship.totalApplications + (submittedApp ? 1 : 0)} candidates
               </strong>
             </div>
             <div className="flex justify-between gap-2">

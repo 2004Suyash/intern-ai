@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { Application } from "../models/Application";
+import { Application, type IApplicantDetails } from "../models/Application";
 import { Internship }  from "../models/Internship";
 import { Student }     from "../models/Student";
 import { AppError }    from "../middleware/errorMiddleware";
@@ -8,7 +8,8 @@ import { matchingService } from "./matchingService";
 export async function applyForInternship(
   studentUserId: string,
   internshipId: string,
-  resumeId?: string
+  resumeId?: string,
+  applicantDetails?: IApplicantDetails
 ) {
   const student = await Student.findOne({ userId: studentUserId });
   if (!student) throw new AppError("Student profile not found", 404, "NOT_FOUND");
@@ -32,10 +33,17 @@ export async function applyForInternship(
     studentId:      student._id,
     internshipId:   internship._id,
     companyId:      internship.companyId,
-    studentName:    student.fullName,
+    studentName:    applicantDetails?.fullName || student.fullName,
     internshipTitle:internship.title,
     companyName:    internship.companyName,
     resumeId:       resumeId ? new mongoose.Types.ObjectId(resumeId) : undefined,
+    applicantDetails: applicantDetails
+      ? {
+          ...applicantDetails,
+          cvFileName: applicantDetails.cvFileName || student.resumeOriginalName || undefined,
+          cvUrl: applicantDetails.cvUrl || student.resumeUrl || undefined,
+        }
+      : undefined,
     matchScore:     score.totalScore,
     scoreBreakdown: {
       skillMatch:    score.skillScore,
@@ -102,7 +110,8 @@ export async function updateApplicationStatus(
   app.status = status as "Applied" | "Shortlisted" | "Rejected" | "Waitlisted" | "Allocated" | "Withdrawn";
   if (status === "Shortlisted") app.shortlistedAt = new Date();
   if (status === "Rejected")    app.rejectedAt    = new Date();
-  if (notes) app.notes = notes;
+  if (status === "Allocated")   app.allocatedAt   = new Date();
+  if (notes !== undefined)      app.notes         = notes;
 
   await app.save();
 

@@ -1,24 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
+import { useStudent } from "@/hooks/useStudent";
 import { mockAllocations } from "@/data/allocations";
-import { mockStudents } from "@/data/students";
-import { useAuthStore } from "@/store/authStore";
 
 export function useAllocations() {
-  const user = useAuthStore((s) => s.user);
-  const student = mockStudents.find((s) => s.userId === user?.id);
-
-  const allocations = useMemo(
-    () => mockAllocations.filter((a) => a.studentId === student?.id),
-    [student?.id]
-  );
-
-  const activeAllocation = useMemo(
-    () => allocations.find((a) => a.status === "Approved") ?? null,
-    [allocations]
-  );
-
+  const { allocations, activeAllocation } = useStudent();
   return { allocations, activeAllocation };
 }
 

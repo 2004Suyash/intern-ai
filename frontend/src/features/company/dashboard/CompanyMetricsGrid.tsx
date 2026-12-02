@@ -1,8 +1,15 @@
 "use client";
 
-import { AwardIcon, BriefcaseIcon, ClipboardListIcon, UsersIcon } from "lucide-react";
-import { SparklineStatCard } from "@/components/common/SparklineStatCard";
+import Link from "next/link";
+import {
+  ArrowUpRightIcon,
+  AwardIcon,
+  BriefcaseIcon,
+  ClipboardListIcon,
+  UsersIcon,
+} from "lucide-react";
 import { ROUTES } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 
 interface CompanyStats {
   activeInternships: number;
@@ -12,48 +19,72 @@ interface CompanyStats {
 }
 
 export function CompanyMetricsGrid({ stats }: { stats: CompanyStats }) {
+  const cards = [
+    {
+      title: "Active Internships",
+      value: stats.activeInternships,
+      sublabel: "Open for student applications",
+      href: ROUTES.company.internships,
+      icon: BriefcaseIcon,
+      iconBg: "bg-orange-500/10 text-orange-600 dark:text-orange-400",
+    },
+    {
+      title: "Total Applications",
+      value: stats.totalApplications,
+      sublabel: "Submitted candidate applications",
+      href: ROUTES.company.applications,
+      icon: ClipboardListIcon,
+      iconBg: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+    },
+    {
+      title: "Shortlisted",
+      value: stats.shortlistedCount,
+      sublabel: "Approved for review",
+      href: ROUTES.company.applications,
+      icon: UsersIcon,
+      iconBg: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    },
+    {
+      title: "Allocated Offers",
+      value: stats.allocatedCount,
+      sublabel: "Confirmed placements",
+      href: ROUTES.company.allocations,
+      icon: AwardIcon,
+      iconBg: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    },
+  ];
+
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <SparklineStatCard
-        title="Active Internships"
-        value={stats.activeInternships}
-        trendText="↑ +12%"
-        href={ROUTES.company.internships}
-        icon={BriefcaseIcon}
-        iconContainerClass="bg-primary/15 text-primary border-primary/25 shadow-[0_0_12px_var(--theme-glow)]"
-        strokeClass="stroke-orange-400"
-        sparklinePath="M 0 25 Q 30 15, 60 18 T 100 6"
-      />
-      <SparklineStatCard
-        title="Total Applications"
-        value={stats.totalApplications}
-        trendText="↑ +45%"
-        href={ROUTES.company.applications}
-        icon={ClipboardListIcon}
-        iconContainerClass="bg-blue-500/15 text-blue-400 border-blue-500/25"
-        strokeClass="stroke-blue-400"
-        sparklinePath="M 0 28 Q 25 18, 55 10 T 100 4"
-      />
-      <SparklineStatCard
-        title="Shortlisted Talent"
-        value={stats.shortlistedCount}
-        trendText="↑ +18%"
-        href={ROUTES.company.candidates}
-        icon={UsersIcon}
-        iconContainerClass="bg-amber-500/15 text-amber-400 border-amber-500/25"
-        strokeClass="stroke-amber-400"
-        sparklinePath="M 0 22 Q 35 16, 70 12 T 100 8"
-      />
-      <SparklineStatCard
-        title="Confirmed Allocations"
-        value={stats.allocatedCount}
-        trendText="↑ +28%"
-        href={ROUTES.company.allocations}
-        icon={AwardIcon}
-        iconContainerClass="bg-purple-500/15 text-purple-400 border-purple-500/25"
-        strokeClass="stroke-purple-400"
-        sparklinePath="M 0 26 Q 30 18, 65 12 T 100 5"
-      />
+      {cards.map((card) => {
+        const Icon = card.icon;
+        return (
+          <Link
+            key={card.title}
+            href={card.href}
+            className="group rounded-xl border border-border bg-card p-4 shadow-xs transition-all hover:border-orange-500/40"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div
+                className={cn(
+                  "size-9 rounded-lg flex items-center justify-center shrink-0",
+                  card.iconBg
+                )}
+              >
+                <Icon className="size-4" />
+              </div>
+              <ArrowUpRightIcon className="size-4 text-muted-foreground/40 group-hover:text-orange-500 transition-colors" />
+            </div>
+            <div className="mt-3">
+              <p className="text-xs font-medium text-muted-foreground">{card.title}</p>
+              <p className="mt-0.5 text-2xl font-semibold text-foreground tabular-nums">
+                {card.value}
+              </p>
+              <p className="mt-1 text-[11px] text-muted-foreground">{card.sublabel}</p>
+            </div>
+          </Link>
+        );
+      })}
     </div>
   );
 }

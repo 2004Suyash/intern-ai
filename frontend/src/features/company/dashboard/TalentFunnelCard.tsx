@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRightIcon, UsersIcon } from "lucide-react";
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { Card } from "@/components/ui/card";
 import { ROUTES } from "@/lib/constants";
 
@@ -14,57 +15,99 @@ interface PipelineCounts {
 
 export function TalentFunnelCard({ pipeline }: { pipeline: PipelineCounts }) {
   const legendItems = [
-    { label: "In Review", count: pipeline.applied, dotClass: "bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.5)]" },
-    { label: "Shortlisted", count: pipeline.shortlisted, dotClass: "bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)]" },
-    { label: "Allocated", count: pipeline.allocated, dotClass: "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" },
+    { label: "Applied", count: pipeline.applied, color: "#3b82f6", dotClass: "bg-blue-500" },
+    { label: "Shortlisted", count: pipeline.shortlisted, color: "#f59e0b", dotClass: "bg-amber-500" },
+    { label: "Allocated", count: pipeline.allocated, color: "#10b981", dotClass: "bg-emerald-500" },
   ];
 
+  const activeSegments = legendItems.filter((item) => item.count > 0);
+  const chartData =
+    pipeline.total > 0
+      ? activeSegments.map((item) => ({
+          name: item.label,
+          value: item.count,
+          color: item.color,
+        }))
+      : [{ name: "No candidates", value: 1, color: "var(--muted)" }];
+
   return (
-    <Card className="rounded-3xl border border-border/80 bg-card/90 p-6 backdrop-blur-xl shadow-sm flex flex-col justify-between">
+    <Card className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm flex flex-col justify-between">
       <div>
-        <div className="flex items-center justify-between border-b border-border/60 pb-3 dark:border-white/10">
+        <div className="flex items-center justify-between border-b border-border/60 pb-3">
           <div className="flex items-center gap-2">
-            <UsersIcon className="size-4 text-primary" />
-            <h3 className="text-sm font-bold text-foreground">Talent Funnel</h3>
+            <UsersIcon className="size-4 text-orange-500" />
+            <h3 className="text-sm font-semibold text-foreground">Talent Funnel</h3>
           </div>
+          <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+            {pipeline.total} total
+          </span>
         </div>
 
-        <div className="mt-4 flex flex-col sm:flex-row items-center justify-around gap-6">
-          <div className="relative size-36 shrink-0 flex items-center justify-center">
-            <svg viewBox="0 0 100 100" className="size-full -rotate-90">
-              <circle cx="50" cy="50" r="40" fill="transparent" stroke="currentColor" strokeWidth="12" className="text-muted/40 dark:text-white/[0.04]" />
-              <circle cx="50" cy="50" r="40" fill="transparent" stroke="#3b82f6" strokeWidth="12" strokeDasharray="251.2" strokeDashoffset="170" strokeLinecap="round" />
-              <circle cx="50" cy="50" r="40" fill="transparent" stroke="#f59e0b" strokeWidth="12" strokeDasharray="251.2" strokeDashoffset="210" transform="rotate(90 50 50)" strokeLinecap="round" />
-              <circle cx="50" cy="50" r="40" fill="transparent" stroke="#10b981" strokeWidth="12" strokeDasharray="251.2" strokeDashoffset="220" transform="rotate(180 50 50)" strokeLinecap="round" />
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-2xl font-black text-foreground tabular-nums">{pipeline.total}</span>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground font-mono">
-                Candidates
+        <div className="mt-4 flex flex-col sm:flex-row items-center justify-around gap-5">
+          <div className="relative size-36 shrink-0">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={chartData}
+                  dataKey="value"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={42}
+                  outerRadius={60}
+                  paddingAngle={pipeline.total > 0 && activeSegments.length > 1 ? 3 : 0}
+                  strokeWidth={0}
+                >
+                  {chartData.map((entry) => (
+                    <Cell key={entry.name} fill={entry.color} />
+                  ))}
+                </Pie>
+                {pipeline.total > 0 && (
+                  <Tooltip
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) return null;
+                      const item = payload[0];
+                      return (
+                        <div className="rounded-lg border border-border bg-popover px-3 py-1.5 text-xs text-popover-foreground shadow-md">
+                          <span className="font-semibold">{item.name}:</span>{" "}
+                          <span className="tabular-nums">{item.value}</span>
+                        </div>
+                      );
+                    }}
+                  />
+                )}
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span className="text-xl font-bold text-foreground tabular-nums leading-none">
+                {pipeline.total}
+              </span>
+              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground mt-1">
+                Applicants
               </span>
             </div>
           </div>
 
-          <div className="space-y-2.5 w-full max-w-[150px]">
+          <div className="space-y-2.5 w-full max-w-[160px]">
             {legendItems.map((item) => (
               <div key={item.label} className="flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
                   <span className={`size-2.5 rounded-full ${item.dotClass}`} />
                   <span className="text-muted-foreground">{item.label}</span>
                 </div>
-                <span className="font-bold text-foreground">({item.count})</span>
+                <span className="font-semibold text-foreground tabular-nums">{item.count}</span>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      <div className="mt-5 pt-3 border-t border-border/50 dark:border-white/10 text-center">
+      <div className="mt-5 pt-3 border-t border-border/50 text-center">
         <Link
-          href={ROUTES.company.candidates}
-          className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1"
+          href={ROUTES.company.applications}
+          className="text-xs font-medium text-orange-500 hover:underline inline-flex items-center gap-1"
         >
-          <span>Review Candidate Resumes &amp; Scores</span>
+          <span>Review Candidate Applications</span>
           <ArrowRightIcon className="size-3" />
         </Link>
       </div>
