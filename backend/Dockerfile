@@ -8,7 +8,6 @@
 
 FROM node:22-alpine AS base
 WORKDIR /app
-ENV NODE_ENV=production
 
 # ------------------------------------------------------------------------------
 # Stage 1: Install workspace dependencies (including devDependencies for tsc)
@@ -19,7 +18,7 @@ COPY package.json package-lock.json ./
 COPY backend/package.json ./backend/
 COPY frontend/package.json ./frontend/
 
-RUN npm ci --workspace=backend --include-workspace-root=false
+RUN npm ci --workspace=backend --include-workspace-root=false --include=dev
 
 # ------------------------------------------------------------------------------
 # Stage 2: Compile TypeScript source -> backend/dist
