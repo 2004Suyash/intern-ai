@@ -20,6 +20,13 @@ export const updateProfileSchema = z.object({
   preferredLocations: z.array(z.string()).optional(),
   preferredSectors:   z.array(z.string()).optional(),
   interests:          z.array(z.string()).optional(),
+  previousInternships: z.array(z.object({
+    company:     z.string().min(1),
+    role:        z.string().min(1),
+    duration:    z.string().min(1),
+    year:        z.number().min(1990).max(2035),
+    description: z.string().optional(),
+  })).optional(),
 });
 
 export const updateSkillsSchema = z.object({

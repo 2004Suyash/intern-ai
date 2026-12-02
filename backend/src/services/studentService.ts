@@ -116,8 +116,11 @@ export async function updateStudentProfile(userId: string, data: Partial<IStuden
   student.profileCompletion = calcCompletion(student);
   const saved = await student.save();
 
-  if (data.profilePhoto !== undefined) {
-    await User.findByIdAndUpdate(userId, { avatar: data.profilePhoto || "" });
+  if (data.profilePhoto !== undefined || data.fullName !== undefined) {
+    const userUpdates: Record<string, unknown> = {};
+    if (data.profilePhoto !== undefined) userUpdates.avatar = data.profilePhoto || "";
+    if (data.fullName !== undefined) userUpdates.name = data.fullName;
+    await User.findByIdAndUpdate(userId, userUpdates);
   }
 
   return saved;

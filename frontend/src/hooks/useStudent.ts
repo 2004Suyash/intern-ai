@@ -14,11 +14,14 @@ import { mockStudentFeedback, mockInternshipOutcomes } from "@/data/evaluations"
 import { useAuthStore } from "@/store/authStore";
 import { studentApiService } from "@/services/api/studentApiService";
 import { ensureBackendAccessToken } from "@/services/auth/sessionSync";
-import { saveLocalStudentAvatar } from "@/services/auth/localAuthStorage";
+import {
+  saveLocalStudentAvatar,
+  saveLocalStudentProfile,
+} from "@/services/auth/localAuthStorage";
 
 function toStringList(items: unknown, fallback: string[]): string[] {
   if (!Array.isArray(items)) return fallback;
-  const mapped = items
+  return items
     .map((item) => {
       if (typeof item === "string") return item.trim();
       if (item && typeof item === "object" && "name" in item) {
@@ -27,7 +30,6 @@ function toStringList(items: unknown, fallback: string[]): string[] {
       return "";
     })
     .filter(Boolean);
-  return mapped.length > 0 ? mapped : fallback;
 }
 
 function normalizeStudentRecord(raw: Record<string, unknown>, base: Student): Student {
@@ -261,9 +263,98 @@ export function useStudent() {
     return list.length > 0 ? list : mockInternshipOutcomes.slice(0, 1);
   }, [student?.id]);
 
+  const updateProfile = useCallback(
+    async (updates: Partial<Student>) => {
+      if (!user || !student) return;
+
+      const mergedEducation = updates.education ?? student.education;
+      const primaryEdu = mergedEducation[0];
+      const normalizedUpdates: Partial<Student> = {
+        ...updates,
+        university: updates.university ?? primaryEdu?.institution ?? student.university,
+        cgpa: updates.cgpa ?? primaryEdu?.cgpa ?? student.cgpa,
+      };
+
+      if (normalizedUpdates.fullName && normalizedUpdates.fullName !== user.name) {
+        updateUser({ name: normalizedUpdates.fullName });
+      }
+
+      const savedLocal = saveLocalStudentProfile(
+        { userId: user.id, email: user.email, name: user.name },
+        normalizedUpdates as Record<string, unknown>
+      );
+
+      setLiveStudent((prev) => ({
+        ...(prev ?? savedLocal ?? {}),
+        ...normalizedUpdates,
+      }));
+
+      try {
+        const token = await ensureBackendAccessToken();
+        if (!token) return;
+
+        const profilePayload: Record<string, unknown> = {
+          fullName: normalizedUpdates.fullName,
+          phone: normalizedUpdates.phone,
+          city: normalizedUpdates.city,
+          state: normalizedUpdates.state,
+          degree: normalizedUpdates.degree,
+          branch: normalizedUpdates.branch,
+          university: normalizedUpdates.university,
+          cgpa: normalizedUpdates.cgpa,
+          graduationYear: normalizedUpdates.graduationYear,
+          linkedinUrl: normalizedUpdates.linkedinUrl ?? "",
+          githubUrl: normalizedUpdates.githubUrl ?? "",
+          interests: normalizedUpdates.interests,
+          preferredLocations: normalizedUpdates.preferredLocations,
+          preferredSectors: normalizedUpdates.preferredSectors,
+          preferredWorkMode:
+            normalizedUpdates.workMode === "Any" ? "Hybrid" : normalizedUpdates.workMode,
+          previousInternships: (normalizedUpdates.previousInternships ?? []).map((exp) => ({
+            company: exp.company,
+            role: exp.role,
+            duration: exp.duration,
+            year: exp.year,
+            description: exp.description,
+          })),
+        };
+
+        await studentApiService.updateProfile(profilePayload);
+
+        if (normalizedUpdates.skills) {
+          await studentApiService.updateSkills(
+            normalizedUpdates.skills.map((name) => ({
+              name,
+              level: "Intermediate",
+              yearsOfExperience: 0,
+            }))
+          );
+        }
+
+        if (normalizedUpdates.education) {
+          await studentApiService.updateEducation(
+            normalizedUpdates.education.map((edu) => ({
+              degree: edu.degree,
+              branch: edu.branch || normalizedUpdates.branch || "Computer Science",
+              institution: edu.institution,
+              cgpa: Number(edu.cgpa) || 0,
+              startYear: Number(edu.startYear) || 2022,
+              endYear: edu.isCurrently ? undefined : Number(edu.endYear) || undefined,
+              isCurrently: Boolean(edu.isCurrently),
+            }))
+          );
+        }
+      } catch {
+        // Local persistence keeps edits intact if backend is offline
+      }
+    },
+    [user, student, updateUser]
+  );
+
   return {
     student,
     updateAvatar,
+    updateProfile,
     applications,
     recommendations,
     allocations,

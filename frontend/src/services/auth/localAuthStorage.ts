@@ -209,11 +209,11 @@ export function getLocalCompanyProfile(userId: string) {
   );
 }
 
-export function saveLocalStudentAvatar(
+export function saveLocalStudentProfile(
   params: { userId: string; email?: string; name?: string },
-  avatar: string
-): void {
-  if (typeof window === "undefined") return;
+  updates: Record<string, unknown>
+): Record<string, unknown> | null {
+  if (typeof window === "undefined") return null;
   const emailLower = params.email?.toLowerCase();
 
   try {
@@ -224,13 +224,16 @@ export function saveLocalStudentAvatar(
         (emailLower && String(s.email || "").toLowerCase() === emailLower)
     );
 
+    const now = new Date().toISOString();
+    let updatedRecord: Record<string, unknown>;
+
     if (idx >= 0) {
-      custom[idx] = {
+      updatedRecord = {
         ...custom[idx],
-        avatar,
-        profilePhoto: avatar,
-        updatedAt: new Date().toISOString(),
+        ...updates,
+        updatedAt: now,
       };
+      custom[idx] = updatedRecord;
     } else {
       const base =
         mockStudents.find(
@@ -239,28 +242,43 @@ export function saveLocalStudentAvatar(
             (emailLower && s.email.toLowerCase() === emailLower)
         ) ?? mockStudents[0];
 
-      custom.push({
+      updatedRecord = {
         ...base,
         id: `s_${params.userId}`,
         userId: params.userId,
         fullName: params.name || base.fullName,
         email: emailLower || base.email,
-        avatar,
-        profilePhoto: avatar,
-        updatedAt: new Date().toISOString(),
-      });
+        ...updates,
+        updatedAt: now,
+      };
+      custom.push(updatedRecord);
     }
+
     localStorage.setItem(CUSTOM_STUDENTS_KEY, JSON.stringify(custom));
 
-    const users = getStoredUsers();
-    const uIdx = users.findIndex(
-      (u) => u.id === params.userId || (emailLower && u.email.toLowerCase() === emailLower)
-    );
-    if (uIdx >= 0) {
-      (users[uIdx] as StoredUser & { avatar?: string }).avatar = avatar;
-      localStorage.setItem(REGISTERED_USERS_KEY, JSON.stringify(users));
+    if (typeof updates.fullName === "string" || typeof updates.avatar === "string") {
+      const users = getStoredUsers();
+      const uIdx = users.findIndex(
+        (u) => u.id === params.userId || (emailLower && u.email.toLowerCase() === emailLower)
+      );
+      if (uIdx >= 0) {
+        if (typeof updates.fullName === "string") users[uIdx].name = updates.fullName;
+        if (typeof updates.avatar === "string") {
+          (users[uIdx] as StoredUser & { avatar?: string }).avatar = updates.avatar;
+        }
+        localStorage.setItem(REGISTERED_USERS_KEY, JSON.stringify(users));
+      }
     }
+
+    return updatedRecord;
   } catch {
-    // ignore storage errors
+    return null;
   }
+}
+
+export function saveLocalStudentAvatar(
+  params: { userId: string; email?: string; name?: string },
+  avatar: string
+): void {
+  saveLocalStudentProfile(params, { avatar, profilePhoto: avatar });
 }
