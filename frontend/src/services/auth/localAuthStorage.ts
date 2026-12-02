@@ -209,62 +209,58 @@ export function getLocalCompanyProfile(userId: string) {
   );
 }
 
-export function saveLocalStudentProfile(
+function saveLocalEntityProfile<T extends { userId?: string; email?: string }>(
+  storageKey: string,
   params: { userId: string; email?: string; name?: string },
-  updates: Record<string, unknown>
+  updates: Record<string, unknown>,
+  createFallback: () => T
 ): Record<string, unknown> | null {
   if (typeof window === "undefined") return null;
   const emailLower = params.email?.toLowerCase();
 
   try {
-    const custom = JSON.parse(localStorage.getItem(CUSTOM_STUDENTS_KEY) || "[]");
+    const custom = JSON.parse(localStorage.getItem(storageKey) || "[]") as Record<string, unknown>[];
     const idx = custom.findIndex(
-      (s: { userId?: string; email?: string }) =>
-        s.userId === params.userId ||
-        (emailLower && String(s.email || "").toLowerCase() === emailLower)
+      (item) =>
+        item.userId === params.userId ||
+        (emailLower && String(item.email || "").toLowerCase() === emailLower)
     );
 
     const now = new Date().toISOString();
     let updatedRecord: Record<string, unknown>;
 
     if (idx >= 0) {
-      updatedRecord = {
-        ...custom[idx],
-        ...updates,
-        updatedAt: now,
-      };
+      updatedRecord = { ...custom[idx], ...updates, updatedAt: now };
       custom[idx] = updatedRecord;
     } else {
-      const base =
-        mockStudents.find(
-          (s) =>
-            s.userId === params.userId ||
-            (emailLower && s.email.toLowerCase() === emailLower)
-        ) ?? mockStudents[0];
-
-      updatedRecord = {
-        ...base,
-        id: `s_${params.userId}`,
-        userId: params.userId,
-        fullName: params.name || base.fullName,
-        email: emailLower || base.email,
-        ...updates,
-        updatedAt: now,
-      };
+      updatedRecord = { ...createFallback(), ...updates, updatedAt: now };
       custom.push(updatedRecord);
     }
 
-    localStorage.setItem(CUSTOM_STUDENTS_KEY, JSON.stringify(custom));
+    localStorage.setItem(storageKey, JSON.stringify(custom));
 
-    if (typeof updates.fullName === "string" || typeof updates.avatar === "string") {
+    const nextName =
+      typeof updates.fullName === "string"
+        ? updates.fullName
+        : typeof updates.companyName === "string"
+        ? updates.companyName
+        : undefined;
+    const nextAvatar =
+      typeof updates.avatar === "string"
+        ? updates.avatar
+        : typeof updates.logo === "string"
+        ? updates.logo
+        : undefined;
+
+    if (nextName !== undefined || nextAvatar !== undefined) {
       const users = getStoredUsers();
       const uIdx = users.findIndex(
         (u) => u.id === params.userId || (emailLower && u.email.toLowerCase() === emailLower)
       );
       if (uIdx >= 0) {
-        if (typeof updates.fullName === "string") users[uIdx].name = updates.fullName;
-        if (typeof updates.avatar === "string") {
-          (users[uIdx] as StoredUser & { avatar?: string }).avatar = updates.avatar;
+        if (nextName !== undefined) users[uIdx].name = nextName;
+        if (nextAvatar !== undefined) {
+          (users[uIdx] as StoredUser & { avatar?: string }).avatar = nextAvatar;
         }
         localStorage.setItem(REGISTERED_USERS_KEY, JSON.stringify(users));
       }
@@ -276,9 +272,53 @@ export function saveLocalStudentProfile(
   }
 }
 
+export function saveLocalStudentProfile(
+  params: { userId: string; email?: string; name?: string },
+  updates: Record<string, unknown>
+): Record<string, unknown> | null {
+  const emailLower = params.email?.toLowerCase();
+  return saveLocalEntityProfile(CUSTOM_STUDENTS_KEY, params, updates, () => {
+    const base =
+      mockStudents.find(
+        (s) =>
+          s.userId === params.userId ||
+          (emailLower && s.email.toLowerCase() === emailLower)
+      ) ?? mockStudents[0];
+    return {
+      ...base,
+      id: `s_${params.userId}`,
+      userId: params.userId,
+      fullName: params.name || base.fullName,
+      email: emailLower || base.email,
+    };
+  });
+}
+
 export function saveLocalStudentAvatar(
   params: { userId: string; email?: string; name?: string },
   avatar: string
 ): void {
   saveLocalStudentProfile(params, { avatar, profilePhoto: avatar });
+}
+
+export function saveLocalCompanyProfile(
+  params: { userId: string; email?: string; name?: string },
+  updates: Record<string, unknown>
+): Record<string, unknown> | null {
+  const emailLower = params.email?.toLowerCase();
+  return saveLocalEntityProfile(CUSTOM_COMPANIES_KEY, params, updates, () => {
+    const base =
+      mockCompanies.find(
+        (c) =>
+          c.userId === params.userId ||
+          (emailLower && c.email.toLowerCase() === emailLower)
+      ) ?? mockCompanies[0];
+    return {
+      ...base,
+      id: `c_${params.userId}`,
+      userId: params.userId,
+      companyName: params.name || base.companyName,
+      email: emailLower || base.email,
+    };
+  });
 }

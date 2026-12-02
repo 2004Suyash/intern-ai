@@ -19,8 +19,6 @@ export function CompanyTopbar({ onMenuClick }: CompanyTopbarProps) {
     <DashboardTopbar
       onMenuClick={onMenuClick}
       logoHref={ROUTES.company.dashboard}
-      badgeLabel="Company Hub"
-      BadgeIcon={BuildingIcon}
       searchItems={COMPANY_SEARCH_ITEMS}
       searchPlaceholder="Search candidates, internships, applicants, analytics... (e.g. 'candidate', 'post')"
       searchHeading="Corporate Search Results"

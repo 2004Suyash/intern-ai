@@ -12,9 +12,9 @@ if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 async function startServer(): Promise<void> {
   await connectDatabase();
 
-  const server = app.listen(env.port, () => {
-    logger.info(`🚀 Backend running on http://localhost:${env.port}`);
-    logger.info(`🌐 Frontend URL  : ${env.clientUrl}`);
+  const server = app.listen(env.port, "0.0.0.0", () => {
+    logger.info(`🚀 Backend running on http://0.0.0.0:${env.port}`);
+    logger.info(`🌐 Frontend URL  : ${env.frontendUrl || env.clientUrl}`);
     logger.info(`🌍 Environment   : ${env.nodeEnv}`);
     logger.info(`✅ Health check  : http://localhost:${env.port}/api/health`);
   });

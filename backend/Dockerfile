@@ -1,20 +1,19 @@
 # syntax=docker/dockerfile:1.7
 
 # ==============================================================================
-# InternAI Backend — Production Multi-Stage Dockerfile
+# InternAI Backend — Production Multi-Stage Dockerfile (AWS EC2 / Container)
 # Build context: repository root (npm workspaces monorepo)
-# Example: docker build -f backend/Dockerfile -t internai-backend .
+# Build: docker build -f backend/Dockerfile -t internai-backend .
 # ==============================================================================
 
-FROM node:20-alpine AS base
+FROM node:22-alpine AS base
 WORKDIR /app
 ENV NODE_ENV=production
 
 # ------------------------------------------------------------------------------
 # Stage 1: Install workspace dependencies (including devDependencies for tsc)
 # ------------------------------------------------------------------------------
-FROM node:20-alpine AS deps
-WORKDIR /app
+FROM base AS deps
 
 COPY package.json package-lock.json ./
 COPY backend/package.json ./backend/
@@ -26,7 +25,6 @@ RUN npm ci --workspace=backend --include-workspace-root=false
 # Stage 2: Compile TypeScript source -> backend/dist
 # ------------------------------------------------------------------------------
 FROM deps AS builder
-WORKDIR /app
 
 COPY backend/tsconfig.json ./backend/
 COPY backend/src ./backend/src
@@ -36,8 +34,7 @@ RUN npm run build --workspace=backend
 # ------------------------------------------------------------------------------
 # Stage 3: Install production-only dependencies
 # ------------------------------------------------------------------------------
-FROM node:20-alpine AS prod-deps
-WORKDIR /app
+FROM base AS prod-deps
 
 COPY package.json package-lock.json ./
 COPY backend/package.json ./backend/
@@ -49,24 +46,24 @@ RUN npm ci --workspace=backend --include-workspace-root=false --omit=dev \
 # ------------------------------------------------------------------------------
 # Stage 4: Minimal non-root runtime image
 # ------------------------------------------------------------------------------
-FROM base AS runner
+FROM node:22-alpine AS runner
 WORKDIR /app/backend
 
-RUN addgroup --system --gid 1001 nodejs \
-    && adduser --system --uid 1001 nodejs \
-    && mkdir -p /app/backend/uploads/resumes \
-    && chown -R nodejs:nodejs /app
+ENV NODE_ENV=production
+ENV PORT=5000
 
-COPY --from=prod-deps --chown=nodejs:nodejs /app/node_modules /app/node_modules
-COPY --from=builder --chown=nodejs:nodejs /app/backend/package.json ./package.json
-COPY --from=builder --chown=nodejs:nodejs /app/backend/dist ./dist
+RUN mkdir -p /app/backend/uploads/resumes \
+    && chown -R node:node /app
 
-USER nodejs
+COPY --from=prod-deps --chown=node:node /app/node_modules /app/node_modules
+COPY --from=builder --chown=node:node /app/backend/package.json ./package.json
+COPY --from=builder --chown=node:node /app/backend/dist ./dist
 
-ENV PORT=5001
-EXPOSE 5001
+USER node
+
+EXPOSE 5000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 5001) + '/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+  CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 5000) + '/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
-CMD ["node", "dist/server.js"]
+CMD ["npm", "start"]

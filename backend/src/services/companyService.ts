@@ -1,4 +1,5 @@
 import { Company }     from "../models/Company";
+import { User }        from "../models/User";
 import { Internship }  from "../models/Internship";
 import { Application } from "../models/Application";
 import { Allocation }  from "../models/Allocation";
@@ -11,8 +12,20 @@ export async function getCompanyByUserId(userId: string) {
 }
 
 export async function updateCompanyProfile(userId: string, data: Record<string, unknown>) {
-  const c = await Company.findOneAndUpdate({ userId }, { $set: data }, { new: true });
+  const payload = { ...data };
+  if (typeof payload.sector === "string" && !payload.industry) {
+    payload.industry = payload.sector;
+  }
+  const c = await Company.findOneAndUpdate({ userId }, { $set: payload }, { new: true });
   if (!c) throw new AppError("Company not found", 404, "NOT_FOUND");
+
+  if (typeof payload.companyName === "string" || typeof payload.logo === "string") {
+    const userUpdates: Record<string, unknown> = {};
+    if (typeof payload.companyName === "string") userUpdates.name = payload.companyName;
+    if (typeof payload.logo === "string") userUpdates.avatar = payload.logo;
+    await User.findByIdAndUpdate(userId, userUpdates);
+  }
+
   return c;
 }
 

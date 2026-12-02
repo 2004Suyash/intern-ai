@@ -1,7 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CameraIcon, CheckIcon, RotateCcwIcon, UploadIcon } from "lucide-react";
+import {
+  CameraIcon,
+  CheckIcon,
+  CropIcon,
+  RotateCcwIcon,
+  UploadIcon,
+} from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -11,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ImageCropper } from "./ImageCropper";
 import { cn } from "@/lib/utils";
 import { initials } from "@/lib/formatters";
 
@@ -50,30 +57,11 @@ const AVATAR_PRESETS: AvatarPreset[] = [
   { id: "slate",   label: "Slate",   dataUrl: makeAvatarSvg("#f8fafc", "#cbd5e1", "#eac09e", "#0f172a", "#334155") },
 ];
 
-function resizeImageToDataUrl(file: File, size = 256): Promise<string> {
+function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error("Could not read image file"));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error("Invalid image file"));
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          reject(new Error("Canvas unavailable"));
-          return;
-        }
-        const minSide = Math.min(img.width, img.height);
-        const sx = (img.width - minSide) / 2;
-        const sy = (img.height - minSide) / 2;
-        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-        resolve(canvas.toDataURL("image/jpeg", 0.85));
-      };
-      img.src = String(reader.result);
-    };
+    reader.onload = () => resolve(String(reader.result));
     reader.readAsDataURL(file);
   });
 }
@@ -95,12 +83,17 @@ export function AvatarPickerDialog({
 }: AvatarPickerDialogProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selected, setSelected] = useState<string>(currentAvatar ?? "");
+  const [cropSource, setCropSource] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const isPreset = AVATAR_PRESETS.some((p) => p.dataUrl === selected);
+  const canCropSelected = Boolean(selected) && !isPreset;
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen) {
       setSelected(currentAvatar ?? "");
+      setCropSource(null);
       setError(null);
     }
     onOpenChange(nextOpen);
@@ -122,10 +115,10 @@ export function AvatarPickerDialog({
 
     try {
       setError(null);
-      const dataUrl = await resizeImageToDataUrl(file);
-      setSelected(dataUrl);
+      const dataUrl = await readFileAsDataUrl(file);
+      setCropSource(dataUrl);
     } catch {
-      setError("Unable to process selected image.");
+      setError("Unable to read selected image.");
     }
   };
 
@@ -144,113 +137,147 @@ export function AvatarPickerDialog({
       <DialogContent className="sm:max-w-md rounded-2xl p-6">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-semibold">
-            <CameraIcon className="size-4 text-primary" />
-            Change Profile Avatar
+            {cropSource ? (
+              <>
+                <CropIcon className="size-4 text-primary" />
+                Crop Profile Photo
+              </>
+            ) : (
+              <>
+                <CameraIcon className="size-4 text-primary" />
+                Change Profile Avatar
+              </>
+            )}
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-5">
-          {/* Live Preview + Upload/Reset */}
-          <div className="flex items-center gap-4 rounded-xl border border-border/70 bg-muted/30 p-3.5">
-            <Avatar className="size-16 shrink-0 ring-2 ring-primary/20">
-              {selected && <AvatarImage src={selected} alt={fullName} />}
-              <AvatarFallback className="text-lg font-bold bg-primary/10 text-primary">
-                {initials(fullName)}
-              </AvatarFallback>
-            </Avatar>
+        {cropSource ? (
+          <ImageCropper
+            imageSrc={cropSource}
+            onCancel={() => setCropSource(null)}
+            onConfirm={(croppedUrl) => {
+              setSelected(croppedUrl);
+              setCropSource(null);
+            }}
+          />
+        ) : (
+          <>
+            <div className="space-y-5">
+              {/* Live Preview + Upload / Crop / Reset */}
+              <div className="flex items-center gap-4 rounded-xl border border-border/70 bg-muted/30 p-3.5">
+                <Avatar className="size-16 shrink-0 ring-2 ring-primary/20">
+                  {selected && <AvatarImage src={selected} alt={fullName} />}
+                  <AvatarFallback className="text-lg font-bold bg-primary/10 text-primary">
+                    {initials(fullName)}
+                  </AvatarFallback>
+                </Avatar>
 
-            <div className="flex flex-wrap gap-2">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                className="hidden"
-                onChange={handleFileChange}
-              />
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    onChange={handleFileChange}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-8 gap-1.5 rounded-lg text-xs"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <UploadIcon className="size-3.5" />
+                    Upload Photo
+                  </Button>
+                  {canCropSelected && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8 gap-1.5 rounded-lg text-xs"
+                      onClick={() => setCropSource(selected)}
+                    >
+                      <CropIcon className="size-3.5" />
+                      Crop
+                    </Button>
+                  )}
+                  {selected && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-8 gap-1.5 rounded-lg text-xs text-muted-foreground"
+                      onClick={() => setSelected("")}
+                    >
+                      <RotateCcwIcon className="size-3.5" />
+                      Use Initials
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              {error && <p className="text-xs font-medium text-destructive">{error}</p>}
+
+              {/* Preset Avatars */}
+              <div className="space-y-2">
+                <p className="text-xs font-medium text-muted-foreground">Or choose an avatar</p>
+                <div className="grid grid-cols-4 gap-3">
+                  {AVATAR_PRESETS.map((preset) => {
+                    const isActive = selected === preset.dataUrl;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => {
+                          setError(null);
+                          setSelected(preset.dataUrl);
+                        }}
+                        title={preset.label}
+                        className={cn(
+                          "relative flex items-center justify-center rounded-xl border p-1.5 transition-all cursor-pointer",
+                          isActive
+                            ? "border-primary bg-primary/10 ring-2 ring-primary/25"
+                            : "border-border/70 hover:border-primary/40 hover:bg-muted/40"
+                        )}
+                      >
+                        <Avatar className="size-12">
+                          <AvatarImage src={preset.dataUrl} alt={preset.label} />
+                          <AvatarFallback>{initials(fullName)}</AvatarFallback>
+                        </Avatar>
+                        {isActive && (
+                          <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
+                            <CheckIcon className="size-2.5" />
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <DialogFooter className="mt-2">
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="sm"
-                className="h-8 gap-1.5 rounded-lg text-xs"
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => onOpenChange(false)}
               >
-                <UploadIcon className="size-3.5" />
-                Upload Photo
+                Cancel
               </Button>
-              {selected && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 gap-1.5 rounded-lg text-xs text-muted-foreground"
-                  onClick={() => setSelected("")}
-                >
-                  <RotateCcwIcon className="size-3.5" />
-                  Use Initials
-                </Button>
-              )}
-            </div>
-          </div>
-
-          {error && <p className="text-xs font-medium text-destructive">{error}</p>}
-
-          {/* Preset Avatars */}
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">Or choose an avatar</p>
-            <div className="grid grid-cols-4 gap-3">
-              {AVATAR_PRESETS.map((preset) => {
-                const isActive = selected === preset.dataUrl;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => {
-                      setError(null);
-                      setSelected(preset.dataUrl);
-                    }}
-                    title={preset.label}
-                    className={cn(
-                      "relative flex items-center justify-center rounded-xl border p-1.5 transition-all cursor-pointer",
-                      isActive
-                        ? "border-primary bg-primary/10 ring-2 ring-primary/25"
-                        : "border-border/70 hover:border-primary/40 hover:bg-muted/40"
-                    )}
-                  >
-                    <Avatar className="size-12">
-                      <AvatarImage src={preset.dataUrl} alt={preset.label} />
-                      <AvatarFallback>{initials(fullName)}</AvatarFallback>
-                    </Avatar>
-                    {isActive && (
-                      <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
-                        <CheckIcon className="size-2.5" />
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        <DialogFooter className="mt-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => onOpenChange(false)}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            disabled={saving}
-            onClick={handleApply}
-            className="rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
-          >
-            {saving ? "Saving..." : "Save Avatar"}
-          </Button>
-        </DialogFooter>
+              <Button
+                type="button"
+                size="sm"
+                disabled={saving}
+                onClick={handleApply}
+                className="rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
+              >
+                {saving ? "Saving..." : "Save Avatar"}
+              </Button>
+            </DialogFooter>
+          </>
+        )}
       </DialogContent>
     </Dialog>
   );

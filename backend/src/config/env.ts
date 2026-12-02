@@ -33,6 +33,7 @@ export const env = {
   },
 
   clientUrl: optional("CLIENT_URL", "http://localhost:3000"),
+  frontendUrl: optional("FRONTEND_URL", ""),
 
   aws: {
     region: optional("AWS_REGION", "ap-south-1"),
