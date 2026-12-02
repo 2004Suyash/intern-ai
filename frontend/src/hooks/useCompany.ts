@@ -70,8 +70,10 @@ export function useCompany() {
     return () => window.removeEventListener(APPLICATIONS_CHANGED_EVENT, onChanged);
   }, []);
 
-  const localBaseCompany = useMemo<Company | null>(() => {
-    if (!user) return null;
+  const localBaseCompany = useMemo<Company>(() => {
+    if (!user || user.role !== "company") {
+      return mockCompanies[0];
+    }
 
     const templateBase: Company = {
       ...mockCompanies[0],
@@ -101,10 +103,7 @@ export function useCompany() {
     );
     if (foundMock) return foundMock;
 
-    if (user.role === "company") {
-      return templateBase;
-    }
-    return null;
+    return templateBase;
   }, [user]);
 
   useEffect(() => {
@@ -142,10 +141,12 @@ export function useCompany() {
     };
   }, [user]);
 
-  const company = useMemo<Company | null>(() => {
-    if (!localBaseCompany) return null;
-    const base = liveCompany ? normalizeCompanyRecord(liveCompany, localBaseCompany) : localBaseCompany;
-    return user?.avatar !== undefined
+  const company = useMemo<Company>(() => {
+    const base =
+      user?.role === "company" && liveCompany
+        ? normalizeCompanyRecord(liveCompany, localBaseCompany)
+        : localBaseCompany;
+    return user?.role === "company" && user?.avatar !== undefined
       ? { ...base, logo: user.avatar || undefined }
       : base;
   }, [localBaseCompany, liveCompany, user]);

@@ -16,6 +16,7 @@ interface CompanyStats {
   totalApplications: number;
   shortlistedCount: number;
   allocatedCount: number;
+  availableSeats?: number;
 }
 
 export function CompanyMetricsGrid({ stats }: { stats: CompanyStats }) {
@@ -23,34 +24,51 @@ export function CompanyMetricsGrid({ stats }: { stats: CompanyStats }) {
     {
       title: "Active Internships",
       value: stats.activeInternships,
-      sublabel: "Open for student applications",
+      sublabel:
+        stats.availableSeats !== undefined
+          ? `${stats.availableSeats} open seats across roles`
+          : "Open for applications",
       href: ROUTES.company.internships,
       icon: BriefcaseIcon,
       iconBg: "bg-orange-500/10 text-orange-600 dark:text-orange-400",
+      barColor: "bg-orange-500",
+      pct: Math.min(100, Math.max(10, stats.activeInternships * 25)),
     },
     {
       title: "Total Applications",
       value: stats.totalApplications,
-      sublabel: "Submitted candidate applications",
+      sublabel: "Candidate submissions received",
       href: ROUTES.company.applications,
       icon: ClipboardListIcon,
       iconBg: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+      barColor: "bg-blue-500",
+      pct: Math.min(100, Math.max(8, stats.totalApplications * 20)),
     },
     {
       title: "Shortlisted",
       value: stats.shortlistedCount,
-      sublabel: "Approved for review",
+      sublabel: "Candidates in review",
       href: ROUTES.company.applications,
       icon: UsersIcon,
       iconBg: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+      barColor: "bg-amber-500",
+      pct:
+        stats.totalApplications > 0
+          ? Math.round((stats.shortlistedCount / stats.totalApplications) * 100)
+          : 0,
     },
     {
       title: "Allocated Offers",
       value: stats.allocatedCount,
-      sublabel: "Confirmed placements",
+      sublabel: "Approved & confirmed offers",
       href: ROUTES.company.allocations,
       icon: AwardIcon,
       iconBg: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+      barColor: "bg-emerald-500",
+      pct:
+        stats.totalApplications > 0
+          ? Math.round((stats.allocatedCount / stats.totalApplications) * 100)
+          : 0,
     },
   ];
 
@@ -62,25 +80,34 @@ export function CompanyMetricsGrid({ stats }: { stats: CompanyStats }) {
           <Link
             key={card.title}
             href={card.href}
-            className="group rounded-xl border border-border bg-card p-4 shadow-xs transition-all hover:border-orange-500/40"
+            className="group rounded-2xl border border-border/80 bg-card p-4 shadow-sm transition-all hover:border-orange-500/40 hover:shadow-md flex flex-col justify-between"
           >
-            <div className="flex items-center justify-between gap-2">
-              <div
-                className={cn(
-                  "size-9 rounded-lg flex items-center justify-center shrink-0",
-                  card.iconBg
-                )}
-              >
-                <Icon className="size-4" />
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <div
+                  className={cn(
+                    "size-9 rounded-xl flex items-center justify-center shrink-0",
+                    card.iconBg
+                  )}
+                >
+                  <Icon className="size-4" />
+                </div>
+                <ArrowUpRightIcon className="size-4 text-muted-foreground/40 group-hover:text-orange-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
               </div>
-              <ArrowUpRightIcon className="size-4 text-muted-foreground/40 group-hover:text-orange-500 transition-colors" />
+              <div className="mt-3">
+                <p className="text-xs font-medium text-muted-foreground">{card.title}</p>
+                <p className="mt-0.5 text-2xl font-bold tracking-tight text-foreground tabular-nums">
+                  {card.value}
+                </p>
+                <p className="mt-1 text-[11px] text-muted-foreground truncate">{card.sublabel}</p>
+              </div>
             </div>
-            <div className="mt-3">
-              <p className="text-xs font-medium text-muted-foreground">{card.title}</p>
-              <p className="mt-0.5 text-2xl font-semibold text-foreground tabular-nums">
-                {card.value}
-              </p>
-              <p className="mt-1 text-[11px] text-muted-foreground">{card.sublabel}</p>
+
+            <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-muted">
+              <div
+                className={cn("h-full rounded-full transition-all duration-500", card.barColor)}
+                style={{ width: `${Math.max(4, Math.min(100, card.pct))}%` }}
+              />
             </div>
           </Link>
         );

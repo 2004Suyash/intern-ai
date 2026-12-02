@@ -1,7 +1,6 @@
 import {
   AwardIcon,
   BarChart3Icon,
-  BellIcon,
   BriefcaseIcon,
   BuildingIcon,
   CheckCircle2Icon,
@@ -94,13 +93,5 @@ export const COMPANY_SEARCH_ITEMS: TopbarSearchItem[] = [
     keywords: ["settings", "preferences", "security", "password", "account"],
     category: "Account",
     icon: SettingsIcon,
-  },
-  {
-    title: "Notifications & Alerts",
-    description: "System updates, applicant alerts & reminders",
-    href: ROUTES.company.notifications,
-    keywords: ["notifications", "alerts", "inbox", "updates", "messages"],
-    category: "Account",
-    icon: BellIcon,
   },
 ];

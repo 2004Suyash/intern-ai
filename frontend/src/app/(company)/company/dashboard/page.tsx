@@ -7,6 +7,7 @@ import { ActiveListingsCard } from "@/features/company/dashboard/ActiveListingsC
 import { AllocatedCandidatesCard } from "@/features/company/dashboard/AllocatedCandidatesCard";
 import { CompanyDashboardHero } from "@/features/company/dashboard/CompanyDashboardHero";
 import { CompanyMetricsGrid } from "@/features/company/dashboard/CompanyMetricsGrid";
+import { CompanyRolePipelineChart } from "@/features/company/dashboard/CompanyRolePipelineChart";
 import { CorporateStatusCard } from "@/features/company/dashboard/CorporateStatusCard";
 import { RecentCandidateInflowCard } from "@/features/company/dashboard/RecentCandidateInflowCard";
 import { TalentFunnelCard } from "@/features/company/dashboard/TalentFunnelCard";
@@ -33,19 +34,30 @@ export default function CompanyDashboardPage() {
   }
 
   return (
-    <div className="space-y-6 pb-16 animate-in fade-in duration-300">
+    <div className="space-y-5 pb-12">
       <CompanyDashboardHero company={company} />
       <CompanyMetricsGrid stats={stats} />
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <ActiveListingsCard internships={internships} />
-        <TalentFunnelCard pipeline={pipeline} />
-        <CorporateStatusCard company={company} />
+      {/* Interactive Analytics Row */}
+      <div className="grid gap-5 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <CompanyRolePipelineChart internships={internships} applications={applications} />
+        </div>
+        <div className="lg:col-span-5">
+          <TalentFunnelCard pipeline={pipeline} />
+        </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      {/* Candidate Activity & Allocations */}
+      <div className="grid gap-5 lg:grid-cols-2">
         <RecentCandidateInflowCard applications={applications} />
         <AllocatedCandidatesCard allocations={allocations} />
+      </div>
+
+      {/* Listings & Organization Details */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <ActiveListingsCard internships={internships} />
+        <CorporateStatusCard company={company} />
       </div>
     </div>
   );
