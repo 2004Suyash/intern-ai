@@ -101,10 +101,10 @@ export function RegisterWorkspace() {
 
   const namePlaceholder =
     selectedRole === "company"
-      ? "TechNova Solutions"
+      ? "Enter company name"
       : selectedRole === "admin"
-      ? "System Administrator"
-      : "Aashik Kumar";
+      ? "Enter admin name"
+      : "Enter your full name";
 
   return (
     <section className="w-full max-w-[440px]">
@@ -181,7 +181,7 @@ export function RegisterWorkspace() {
                 <Input
                   id="reg-email"
                   type="email"
-                  placeholder="you@example.com"
+                  placeholder="name@example.com"
                   autoComplete="email"
                   className="pl-10 pr-3.5 h-10.5 bg-[#080b13] dark:bg-[#080b13] border border-slate-700/80 dark:border-slate-700/80 text-slate-100 dark:text-slate-100 text-xs placeholder:text-slate-500 dark:placeholder:text-slate-500 rounded-xl hover:border-slate-500 focus-visible:border-orange-500 dark:focus-visible:border-orange-500 focus-visible:ring-2 focus-visible:ring-orange-500/25"
                   {...register("email")}
@@ -200,7 +200,7 @@ export function RegisterWorkspace() {
                 <Input
                   id="phone"
                   type="tel"
-                  placeholder="9876543210"
+                  placeholder="Enter mobile number"
                   maxLength={10}
                   className="pl-10 pr-3.5 h-10.5 bg-[#080b13] dark:bg-[#080b13] border border-slate-700/80 dark:border-slate-700/80 text-slate-100 dark:text-slate-100 text-xs placeholder:text-slate-500 dark:placeholder:text-slate-500 rounded-xl hover:border-slate-500 focus-visible:border-orange-500 dark:focus-visible:border-orange-500 focus-visible:ring-2 focus-visible:ring-orange-500/25"
                   {...register("phone")}
@@ -221,7 +221,7 @@ export function RegisterWorkspace() {
                 <Input
                   id="reg-password"
                   type={showPw ? "text" : "password"}
-                  placeholder="••••••••"
+                  placeholder="Enter password"
                   className="pl-10 pr-10 h-10.5 bg-[#080b13] dark:bg-[#080b13] border border-slate-700/80 dark:border-slate-700/80 text-slate-100 dark:text-slate-100 text-xs placeholder:text-slate-500 dark:placeholder:text-slate-500 rounded-xl hover:border-slate-500 focus-visible:border-orange-500 dark:focus-visible:border-orange-500 focus-visible:ring-2 focus-visible:ring-orange-500/25"
                   {...register("password")}
                   aria-invalid={!!errors.password}
@@ -249,7 +249,7 @@ export function RegisterWorkspace() {
                 <Input
                   id="confirmPassword"
                   type={showConfirm ? "text" : "password"}
-                  placeholder="••••••••"
+                  placeholder="Confirm password"
                   className="pl-10 pr-10 h-10.5 bg-[#080b13] dark:bg-[#080b13] border border-slate-700/80 dark:border-slate-700/80 text-slate-100 dark:text-slate-100 text-xs placeholder:text-slate-500 dark:placeholder:text-slate-500 rounded-xl hover:border-slate-500 focus-visible:border-orange-500 dark:focus-visible:border-orange-500 focus-visible:ring-2 focus-visible:ring-orange-500/25"
                   {...register("confirmPassword")}
                   aria-invalid={!!errors.confirmPassword}

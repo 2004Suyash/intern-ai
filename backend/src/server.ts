@@ -13,19 +13,36 @@ async function startServer(): Promise<void> {
   await connectDatabase();
 
   const server = app.listen(env.port, () => {
-    logger.info(`🚀 Server running on http://localhost:${env.port}`);
-    logger.info(`🌍 Environment : ${env.nodeEnv}`);
-    logger.info(`✅ Health check: http://localhost:${env.port}/api/health`);
+    logger.info(`🚀 Backend running on http://localhost:${env.port}`);
+    logger.info(`🌐 Frontend URL  : ${env.clientUrl}`);
+    logger.info(`🌍 Environment   : ${env.nodeEnv}`);
+    logger.info(`✅ Health check  : http://localhost:${env.port}/api/health`);
   });
 
-  // Graceful shutdown
+  server.on("error", (err: NodeJS.ErrnoException) => {
+    if (err.code === "EADDRINUSE") {
+      logger.error(
+        `Port ${env.port} is already in use by another process. Stop the existing process on port ${env.port} and restart \`npm run dev\`.`
+      );
+      logger.info(
+        `PowerShell fix: Stop-Process -Id (Get-NetTCPConnection -LocalPort ${env.port} -State Listen).OwningProcess -Force`
+      );
+      process.exit(1);
+    }
+    logger.error("Server failed to listen:", err);
+    process.exit(1);
+  });
+
+  // Graceful shutdown (close idle keep-alive sockets so tsx watch restarts cleanly)
   function shutdown(signal: string) {
     logger.info(`${signal} received — shutting down gracefully`);
+    server.closeAllConnections?.();
     server.close(async () => {
       await disconnectDatabase();
       logger.info("Server closed");
       process.exit(0);
     });
+    setTimeout(() => process.exit(0), 2000).unref();
   }
 
   process.on("SIGTERM", () => shutdown("SIGTERM"));

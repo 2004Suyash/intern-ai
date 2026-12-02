@@ -135,7 +135,7 @@ export function LoginFormCard() {
               />
               <Input
                 type="email"
-                placeholder="you@example.com"
+                placeholder="name@example.com"
                 autoComplete="email"
                 className="h-10.5 rounded-xl border border-slate-700/80 dark:border-slate-700/80 bg-[#080b13] dark:bg-[#080b13] pl-10 pr-3.5 text-xs text-slate-100 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-500 hover:border-slate-500 focus-visible:border-orange-500 dark:focus-visible:border-orange-500 focus-visible:ring-2 focus-visible:ring-orange-500/25"
                 {...register("email")}
@@ -162,7 +162,7 @@ export function LoginFormCard() {
               />
               <Input
                 type={showPw ? "text" : "password"}
-                placeholder="••••••••"
+                placeholder="Enter password"
                 autoComplete="current-password"
                 className="h-10.5 rounded-xl border border-slate-700/80 dark:border-slate-700/80 bg-[#080b13] dark:bg-[#080b13] pl-10 pr-10 text-xs text-slate-100 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-500 hover:border-slate-500 focus-visible:border-orange-500 dark:focus-visible:border-orange-500 focus-visible:ring-2 focus-visible:ring-orange-500/25"
                 {...register("password")}
