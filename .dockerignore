@@ -1,0 +1,49 @@
+# Dependencies & build artifacts
+node_modules
+*/node_modules
+dist
+*/dist
+build
+*/build
+.next
+*/.next
+out
+*/out
+coverage
+*/coverage
+*.tsbuildinfo
+*/tsconfig.tsbuildinfo
+
+# Git & CI
+.git
+.gitignore
+.github
+.vscode
+.idea
+
+# Environment & secrets
+.env
+.env.*
+*/.env
+*/.env.*
+!backend/.env.example
+!frontend/.env.example
+!.env.docker.example
+
+# Logs & runtime uploads
+logs
+*/logs
+*.log
+npm-debug.log*
+uploads
+*/uploads
+
+# Documentation & local scripts
+docs
+README.md
+*/README.md
+render.yaml
+InternAI.code-workspace
+start-dev.bat
+start-dev.ps1
+*.md

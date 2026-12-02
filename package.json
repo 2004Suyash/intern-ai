@@ -13,10 +13,15 @@
     "build:backend": "npm run build --prefix backend",
     "build:frontend": "npm run build --prefix frontend",
     "build": "npm run build:backend && npm run build:frontend",
+    "lint": "npm run lint --prefix frontend",
+    "typecheck:frontend": "npx tsc -p frontend/tsconfig.json --noEmit",
     "seed": "npm run seed --prefix backend",
     "test:backend": "npm test --prefix backend",
     "start:backend": "npm start --prefix backend",
     "start:frontend": "npm start --prefix frontend",
-    "start": "npm run start:frontend"
+    "start": "npm run start:frontend",
+    "docker:up": "docker compose up --build -d",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f"
   }
 }

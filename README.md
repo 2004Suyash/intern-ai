@@ -66,14 +66,22 @@ All backend code is consolidated inside **`backend/`**, all frontend application
 
 ```text
 intern-ai/
-├── backend/                     # Node.js + Express + TypeScript + MongoDB API
-├── frontend/                    # Next.js 16 + TypeScript + Tailwind CSS web application
-├── docs/                        # Architecture guides, SVG diagrams, and progress reports
+├── .github/
+│   ├── workflows/
+│   │   └── ci-cd.yml            # GitHub Actions CI/CD (lint, test, Docker smoke test, GHCR publish)
+│   ├── dependabot.yml           # Automated weekly npm, Docker, and Actions updates
+│   └── PULL_REQUEST_TEMPLATE.md # Standard PR verification checklist
+├── backend/                     # Node.js + Express + TypeScript + MongoDB API (+ Dockerfile)
+├── frontend/                    # Next.js 16 + TypeScript + Tailwind CSS web app (+ Dockerfile)
+├── docs/                        # Architecture guides, CI/CD docs, SVG diagrams, and reports
 ├── .vscode/
 │   └── settings.json            # Editor configuration
+├── .dockerignore                # Excludes dependencies, builds, and secrets from Docker context
+├── .env.docker.example          # Docker Compose environment template
 ├── .gitignore                   # Ignores node_modules, .env, .next, dist, uploads, coverage
+├── docker-compose.yml           # Full-stack Docker setup (MongoDB 7 + Backend + Frontend)
 ├── InternAI.code-workspace      # Multi-root VS Code workspace (Root, Frontend, Backend)
-├── package.json                 # Monorepo workspace scripts (dev, build, seed, test)
+├── package.json                 # Monorepo workspace scripts (dev, build, lint, seed, test, docker)
 ├── render.yaml                  # Render.com deployment blueprint for backend & frontend
 ├── start-dev.bat                # Windows CMD one-click launcher (Backend + Frontend)
 ├── start-dev.ps1                # Windows PowerShell one-click launcher (Backend + Frontend)
@@ -595,7 +603,9 @@ npm run test:backend
 
 ---
 
-## 10. Deployment & Future Development
+## 10. Docker, CI/CD & Deployment
 
-- **Deployment:** [render.yaml](file:///c:/Users/suyas/OneDrive/Attachments/Desktop/Capstone-Project/intern-ai/render.yaml) provides a pre-configured Render Blueprint for deploying `internai-backend` (`backend/`) and `internai-frontend` (`frontend/`).
-- **Adding New Features:** Follow the step-by-step backend & frontend conventions documented in [docs/ARCHITECTURE.md](file:///c:/Users/suyas/OneDrive/Attachments/Desktop/Capstone-Project/intern-ai/docs/ARCHITECTURE.md) so new modules stay separated into dedicated models, validators, services, controllers, routes, and feature UI components.
+- **Docker Compose:** Run the full stack (`mongodb` + `backend` + `frontend`) locally in containers with `docker compose up --build -d` (see [docs/CICD_AND_DOCKER.md](docs/CICD_AND_DOCKER.md)).
+- **GitHub Actions CI/CD:** Pushing or opening a PR to `main`/`master`/`develop` automatically runs [ci-cd.yml](.github/workflows/ci-cd.yml) — frontend typecheck/lint/build, backend build & Jest integration tests against MongoDB 7, full-stack Docker Compose health smoke tests, and (on `main`/`master` pushes) image publishing to `ghcr.io`.
+- **Render Blueprint:** `render.yaml` provides a pre-configured Render Blueprint for deploying `internai-backend` (`backend/`) and `internai-frontend` (`frontend/`).
+- **Adding New Features:** Follow the step-by-step backend & frontend conventions documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) so new modules stay separated into dedicated models, validators, services, controllers, routes, and feature UI components.
