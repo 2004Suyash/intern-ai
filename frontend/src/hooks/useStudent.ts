@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Student } from "@/types/student";
 import { mockStudents } from "@/data/students";
 import { mockApplications } from "@/data/applications";
@@ -14,6 +14,7 @@ import { mockStudentFeedback, mockInternshipOutcomes } from "@/data/evaluations"
 import { useAuthStore } from "@/store/authStore";
 import { studentApiService } from "@/services/api/studentApiService";
 import { ensureBackendAccessToken } from "@/services/auth/sessionSync";
+import { saveLocalStudentAvatar } from "@/services/auth/localAuthStorage";
 
 function toStringList(items: unknown, fallback: string[]): string[] {
   if (!Array.isArray(items)) return fallback;
@@ -54,6 +55,13 @@ function normalizeStudentRecord(raw: Record<string, unknown>, base: Student): St
       ? rawWorkMode
       : "Any";
 
+  const resolvedAvatar =
+    typeof raw.profilePhoto === "string"
+      ? raw.profilePhoto
+      : typeof raw.avatar === "string"
+      ? raw.avatar
+      : base.avatar;
+
   return {
     ...base,
     id: String(raw._id || raw.id || base.id),
@@ -61,6 +69,7 @@ function normalizeStudentRecord(raw: Record<string, unknown>, base: Student): St
     fullName: String(raw.fullName || base.fullName),
     email: String(raw.email || base.email),
     phone: String(raw.phone || base.phone || ""),
+    avatar: resolvedAvatar || undefined,
     dateOfBirth: String(raw.dateOfBirth || base.dateOfBirth || ""),
     gender: (raw.gender as Student["gender"]) || base.gender,
     state: String(raw.state || base.state || "India"),
@@ -102,6 +111,7 @@ function normalizeStudentRecord(raw: Record<string, unknown>, base: Student): St
 
 export function useStudent() {
   const user = useAuthStore((s) => s.user);
+  const updateUser = useAuthStore((s) => s.updateUser);
   const [liveStudent, setLiveStudent] = useState<Record<string, unknown> | null>(null);
 
   const localBaseStudent = useMemo<Student | null>(() => {
@@ -113,6 +123,7 @@ export function useStudent() {
       userId: user.id,
       fullName: user.name || "Student",
       email: user.email,
+      avatar: user.avatar,
     };
 
     if (typeof window !== "undefined") {
@@ -170,9 +181,35 @@ export function useStudent() {
 
   const student = useMemo<Student | null>(() => {
     if (!localBaseStudent) return null;
-    if (!liveStudent) return localBaseStudent;
-    return normalizeStudentRecord(liveStudent, localBaseStudent);
-  }, [localBaseStudent, liveStudent]);
+    const base = liveStudent ? normalizeStudentRecord(liveStudent, localBaseStudent) : localBaseStudent;
+    return user?.avatar !== undefined
+      ? { ...base, avatar: user.avatar || undefined }
+      : base;
+  }, [localBaseStudent, liveStudent, user]);
+
+  const updateAvatar = useCallback(
+    async (avatarUrl: string) => {
+      if (!user) return;
+      updateUser({ avatar: avatarUrl });
+      saveLocalStudentAvatar(
+        { userId: user.id, email: user.email, name: user.name },
+        avatarUrl
+      );
+      setLiveStudent((prev) =>
+        prev ? { ...prev, profilePhoto: avatarUrl, avatar: avatarUrl } : prev
+      );
+
+      try {
+        const token = await ensureBackendAccessToken();
+        if (token) {
+          await studentApiService.updateProfile({ profilePhoto: avatarUrl });
+        }
+      } catch {
+        // Local persistence remains active when backend is offline
+      }
+    },
+    [user, updateUser]
+  );
 
   const applications = useMemo(() => {
     const list = mockApplications.filter((a) => a.studentId === student?.id);
@@ -226,6 +263,7 @@ export function useStudent() {
 
   return {
     student,
+    updateAvatar,
     applications,
     recommendations,
     allocations,

@@ -3,7 +3,7 @@
 import type { ElementType } from "react";
 import Link from "next/link";
 import { BellIcon, ChevronDownIcon, LogOutIcon, MenuIcon } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -37,7 +37,7 @@ interface DashboardTopbarProps {
   SearchFallbackIcon?: ElementType;
   notificationsHref: string;
   unreadCount?: number;
-  user: { name?: string; email?: string } | null;
+  user: { name?: string; email?: string; avatar?: string } | null;
   fallbackInitial: string;
   roleTitle: string;
   showExpandedProfileTrigger?: boolean;
@@ -134,6 +134,9 @@ export function DashboardTopbar({
             }
           >
             <Avatar className="size-7 pointer-events-none">
+              {user?.avatar && (
+                <AvatarImage src={user.avatar} alt={user.name || "User avatar"} />
+              )}
               <AvatarFallback className="text-[11px] font-semibold bg-orange-500/15 text-orange-600 dark:text-orange-400">
                 {user?.name ? initials(user.name) : fallbackInitial}
               </AvatarFallback>

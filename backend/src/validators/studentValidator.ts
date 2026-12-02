@@ -15,6 +15,7 @@ export const updateProfileSchema = z.object({
   graduationYear:     z.number().min(2000).max(2035).optional(),
   linkedinUrl:        z.string().url().optional().or(z.literal("")),
   githubUrl:          z.string().url().optional().or(z.literal("")),
+  profilePhoto:       z.string().max(500_000).optional(),
   preferredWorkMode:  z.enum(["Remote","Hybrid","On-site"]).optional(),
   preferredLocations: z.array(z.string()).optional(),
   preferredSectors:   z.array(z.string()).optional(),

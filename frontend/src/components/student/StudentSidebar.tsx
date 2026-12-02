@@ -7,76 +7,62 @@ import {
   UserIcon,
   FileTextIcon,
   BriefcaseIcon,
-  SparklesIcon,
   ClipboardListIcon,
   AwardIcon,
-  BellIcon,
-  BookmarkIcon,
   TrendingUpIcon,
   MapIcon,
   SettingsIcon,
   TargetIcon,
-  FlaskConicalIcon,
-  ZapIcon,
   ClipboardCheckIcon,
-  QrCodeIcon,
   StarIcon,
   BarChart3Icon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
-import { useNotifications } from "@/hooks/useNotifications";
 
 const NAV_GROUPS = [
   {
     label: "Overview",
     items: [
-      { href: ROUTES.student.dashboard,       label: "Dashboard",        icon: LayoutDashboardIcon },
-      { href: ROUTES.student.profile,         label: "Profile",          icon: UserIcon            },
-      { href: ROUTES.student.resume,          label: "Resume",           icon: FileTextIcon        },
+      { href: ROUTES.student.dashboard,     label: "Dashboard",      icon: LayoutDashboardIcon },
+      { href: ROUTES.student.profile,       label: "Profile",        icon: UserIcon            },
+      { href: ROUTES.student.resume,        label: "Resume",         icon: FileTextIcon        },
     ],
   },
   {
     label: "Internships",
     items: [
-      { href: ROUTES.student.internships,     label: "Internships",      icon: BriefcaseIcon       },
-      { href: ROUTES.student.recommendations, label: "Recommendations",  icon: SparklesIcon        },
-      { href: ROUTES.student.saved,           label: "Saved",            icon: BookmarkIcon        },
-      { href: ROUTES.student.applications,    label: "Applications",     icon: ClipboardListIcon   },
-      { href: ROUTES.student.allocations,     label: "My Allocation",    icon: AwardIcon           },
+      { href: ROUTES.student.internships,   label: "Internships",    icon: BriefcaseIcon       },
+      { href: ROUTES.student.applications,  label: "Applications",   icon: ClipboardListIcon   },
+      { href: ROUTES.student.allocations,   label: "My Allocation",  icon: AwardIcon           },
     ],
   },
   {
     label: "Analysis & Tools",
     items: [
-      { href: ROUTES.student.skillGap,        label: "Skill Gap",        icon: TrendingUpIcon      },
-      { href: ROUTES.student.suitability,     label: "Job Suitability",  icon: TargetIcon          },
-      { href: ROUTES.student.readiness,       label: "Readiness Twin",   icon: FlaskConicalIcon    },
-      { href: ROUTES.student.whatIf,          label: "What-If Simulator",icon: ZapIcon             },
-      { href: ROUTES.student.careerRoadmap,   label: "Career Roadmap",   icon: MapIcon             },
+      { href: ROUTES.student.skillGap,      label: "Skill Gap",      icon: TrendingUpIcon      },
+      { href: ROUTES.student.suitability,   label: "Job Suitability",icon: TargetIcon          },
+      { href: ROUTES.student.careerRoadmap, label: "Career Roadmap", icon: MapIcon             },
     ],
   },
   {
     label: "Activities",
     items: [
-      { href: ROUTES.student.assessments,     label: "Assessments",      icon: ClipboardCheckIcon  },
-      { href: ROUTES.student.checkIn,         label: "Check-In (QR)",    icon: QrCodeIcon          },
-      { href: ROUTES.student.feedback,        label: "Feedback",         icon: StarIcon            },
-      { href: ROUTES.student.outcomes,        label: "Performance",      icon: BarChart3Icon       },
+      { href: ROUTES.student.assessments,   label: "Assessments",    icon: ClipboardCheckIcon  },
+      { href: ROUTES.student.feedback,      label: "Feedback",       icon: StarIcon            },
+      { href: ROUTES.student.outcomes,      label: "Performance",    icon: BarChart3Icon       },
     ],
   },
   {
     label: "Account",
     items: [
-      { href: ROUTES.student.notifications,   label: "Notifications",    icon: BellIcon            },
-      { href: ROUTES.student.settings,        label: "Settings",         icon: SettingsIcon        },
+      { href: ROUTES.student.settings,      label: "Settings",       icon: SettingsIcon        },
     ],
   },
 ];
 
 export function StudentSidebar() {
   const pathname = usePathname();
-  const { unreadCount } = useNotifications();
 
   return (
     <aside className="flex h-full w-60 flex-col border-r border-sidebar-border bg-sidebar/95 backdrop-blur-xl transition-all">
@@ -102,11 +88,6 @@ export function StudentSidebar() {
                   >
                     <item.icon className={cn("size-4 shrink-0", active && "text-orange-500")} />
                     <span className="flex-1 truncate">{item.label}</span>
-                    {item.label === "Notifications" && unreadCount > 0 && (
-                      <span className="flex size-4 items-center justify-center rounded-full bg-orange-600 text-[10px] font-semibold text-white">
-                        {unreadCount > 9 ? "9+" : unreadCount}
-                      </span>
-                    )}
                   </Link>
                 );
               })}

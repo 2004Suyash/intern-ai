@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   },
   description:
     "AI-Based Smart Allocation Engine for PM Internship Scheme (SIH25033). Connecting students with the right internship opportunities through intelligent matching.",
+  applicationName: "InternAI",
   keywords: [
     "internship",
     "PM Internship Scheme",
@@ -19,6 +20,13 @@ export const metadata: Metadata = {
     "smart matching",
     "smart allocation engine",
   ],
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 interface RootLayoutProps {

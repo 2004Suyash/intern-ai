@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="internai-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#internai-bg)" />
+  <g stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M48 27.5 32 20 16 27.5 32 35l16-7.5Z" fill="#ffffff" fill-opacity="0.16" />
+    <path d="M22 30.8v9.4c0 2.7 4.5 5.3 10 5.3s10-2.6 10-5.3v-9.4" />
+    <path d="M48 27.5v11.5" />
+    <circle cx="48" cy="40.5" r="1.4" fill="#ffffff" stroke="none" />
+  </g>
+</svg>

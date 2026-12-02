@@ -1,4 +1,5 @@
 import { Student, IStudent } from "../models/Student";
+import { User } from "../models/User";
 import { Application } from "../models/Application";
 import { Allocation } from "../models/Allocation";
 import { Recommendation } from "../models/Recommendation";
@@ -113,7 +114,13 @@ export async function updateStudentProfile(userId: string, data: Partial<IStuden
   if (!student) throw new AppError("Student profile not found", 404, "NOT_FOUND");
   Object.assign(student, data);
   student.profileCompletion = calcCompletion(student);
-  return student.save();
+  const saved = await student.save();
+
+  if (data.profilePhoto !== undefined) {
+    await User.findByIdAndUpdate(userId, { avatar: data.profilePhoto || "" });
+  }
+
+  return saved;
 }
 
 export async function updateSkills(userId: string, skills: IStudent["skills"]) {

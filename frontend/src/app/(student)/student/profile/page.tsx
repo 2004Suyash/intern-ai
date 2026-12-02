@@ -1,134 +1,120 @@
 "use client";
 
+import { useState } from "react";
 import {
-  MapPinIcon,
-  GraduationCapIcon,
   BriefcaseIcon,
-  LinkIcon,
-  CheckCircle2Icon,
-  ShieldCheckIcon,
-  SparklesIcon,
   CalendarIcon,
-  AwardIcon,
-  Building2Icon,
-  ExternalLinkIcon,
+  CameraIcon,
   Code2Icon,
-  HeartIcon,
   CompassIcon,
+  GraduationCapIcon,
+  LinkIcon,
+  MailIcon,
+  MapPinIcon,
+  PencilIcon,
   PhoneIcon,
-  MailIcon
 } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { StatusBadge } from "@/components/common/StatusBadge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Progress } from "@/components/ui/progress";
-import { useStudent } from "@/hooks/useStudent";
 import { EmptyState } from "@/components/common/EmptyState";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LinkButton } from "@/components/ui/button";
+import { AvatarPickerDialog } from "@/features/student/profile/AvatarPickerDialog";
+import { useStudent } from "@/hooks/useStudent";
 import { ROUTES } from "@/lib/constants";
-import { initials, formatCGPA } from "@/lib/formatters";
+import { formatCGPA, initials } from "@/lib/formatters";
 
 export default function StudentProfilePage() {
-  const { student } = useStudent();
+  const { student, updateAvatar } = useStudent();
+  const [avatarDialogOpen, setAvatarDialogOpen] = useState(false);
 
   if (!student) return <EmptyState title="Profile not found" />;
 
+  const skills = (student.skills ?? [])
+    .map((skill) =>
+      typeof skill === "string"
+        ? skill
+        : String((skill as { name?: string })?.name ?? "")
+    )
+    .filter(Boolean);
+
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <PageHeader
-        title="My Student Profile"
-        description="Verified national student credentials, academic pedigree, and matching preferences."
-      >
+      <PageHeader title="Student Profile">
         <LinkButton
           href={ROUTES.student.settings}
           size="sm"
-          className="gap-2 rounded-xl font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/20"
+          className="gap-2 rounded-xl font-semibold bg-primary hover:bg-primary/90 text-primary-foreground"
         >
+          <PencilIcon className="size-3.5" />
           Edit Profile
         </LinkButton>
       </PageHeader>
 
-      {/* Hero Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/15 via-primary/5 to-transparent p-6 shadow-xl shadow-primary/5 backdrop-blur-md">
-        <div className="absolute -right-10 -top-10 size-48 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary backdrop-blur-md">
-              <ShieldCheckIcon className="size-3.5 text-primary" />
-              <span>Verified University Talent Twin</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              {student.fullName} · {student.branch}
-            </h2>
-            <p className="max-w-2xl text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Academic credentials, course transcripts, and assessment benchmarks are synchronized directly with your affiliated institution.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-400">
-              <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
-              Identity: 100% Verified
-            </span>
-          </div>
-        </div>
-      </div>
-
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Left Column — Identity Card & Profile Health */}
+        {/* Left Column — Identity & Completeness */}
         <div className="space-y-5">
-          <div className="relative overflow-hidden rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 backdrop-blur-md p-6 text-center shadow-xl">
-            {/* Top Glow Orb */}
-            <div className="absolute -top-12 -left-12 size-28 rounded-full bg-primary/15 blur-xl pointer-events-none" />
-
-            {/* Avatar */}
-            <div className="relative mx-auto size-24 mb-4">
-              <div className="size-full rounded-2xl bg-gradient-to-tr from-primary to-emerald-400 p-0.5 shadow-lg shadow-primary/20">
-                <div className="size-full rounded-2xl bg-card dark:bg-[#0e1322] flex items-center justify-center">
-                  <span className="text-2xl font-extrabold text-foreground">
+          <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+            {/* Interactive Dynamic Avatar */}
+            <div className="flex flex-col items-center text-center">
+              <button
+                type="button"
+                onClick={() => setAvatarDialogOpen(true)}
+                className="group relative mb-4 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                aria-label="Change profile avatar"
+              >
+                <Avatar className="size-24 ring-2 ring-border transition-all group-hover:ring-primary/60">
+                  {student.avatar && (
+                    <AvatarImage src={student.avatar} alt={student.fullName} />
+                  )}
+                  <AvatarFallback className="text-2xl font-bold bg-primary/10 text-primary">
                     {initials(student.fullName)}
-                  </span>
-                </div>
+                  </AvatarFallback>
+                </Avatar>
+                <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
+                  <CameraIcon className="size-5 text-white" />
+                </span>
+                <span className="absolute bottom-0 right-0 flex size-7 items-center justify-center rounded-full border-2 border-card bg-primary text-primary-foreground shadow-sm">
+                  <CameraIcon className="size-3.5" />
+                </span>
+              </button>
+
+              <h2 className="text-lg font-semibold text-foreground">
+                {student.fullName}
+              </h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {student.degree || "B.Tech"} · {student.branch || "Computer Science"}
+              </p>
+
+              <div className="mt-3">
+                <StatusBadge status={student.verificationStatus} />
               </div>
-              <span className="absolute -bottom-1 -right-1 flex size-6 items-center justify-center rounded-full bg-emerald-500 text-white text-xs border-2 border-background shadow">
-                ✓
-              </span>
-            </div>
-
-            <h3 className="text-lg font-bold text-foreground">{student.fullName}</h3>
-            <p className="text-xs text-muted-foreground flex items-center justify-center gap-1.5 mt-1">
-              <MailIcon className="size-3.5 text-primary/70" />
-              <span>{student.email}</span>
-            </p>
-            <p className="text-xs text-muted-foreground flex items-center justify-center gap-1.5 mt-1">
-              <PhoneIcon className="size-3.5 text-primary/70" />
-              <span>{student.phone}</span>
-            </p>
-
-            <div className="mt-3 flex justify-center">
-              <StatusBadge status={student.verificationStatus} />
             </div>
 
             <div className="my-5 h-px bg-border/60" />
 
-            <div className="space-y-3 text-left text-xs">
-              <div className="flex items-center gap-2.5 rounded-xl border border-border/50 bg-muted/20 p-2.5">
-                <MapPinIcon className="size-4 text-primary shrink-0" />
-                <span className="text-foreground font-medium">
+            {/* Clean Contact & Academic Info */}
+            <div className="space-y-2.5 text-xs">
+              <div className="flex items-center gap-2.5 text-muted-foreground">
+                <MailIcon className="size-3.5 shrink-0 text-primary/80" />
+                <span className="truncate text-foreground">{student.email}</span>
+              </div>
+              {student.phone && (
+                <div className="flex items-center gap-2.5 text-muted-foreground">
+                  <PhoneIcon className="size-3.5 shrink-0 text-primary/80" />
+                  <span className="text-foreground">{student.phone}</span>
+                </div>
+              )}
+              <div className="flex items-center gap-2.5 text-muted-foreground">
+                <MapPinIcon className="size-3.5 shrink-0 text-primary/80" />
+                <span className="text-foreground">
                   {student.city || "New Delhi"}, {student.state || "India"}
                 </span>
               </div>
-              <div className="flex items-center gap-2.5 rounded-xl border border-border/50 bg-muted/20 p-2.5">
-                <GraduationCapIcon className="size-4 text-primary shrink-0" />
-                <span className="text-foreground font-medium truncate">
-                  {student.degree || "B.Tech"} — {student.branch || "Computer Science"}
-                </span>
-              </div>
-              <div className="flex items-center gap-2.5 rounded-xl border border-border/50 bg-muted/20 p-2.5">
-                <CalendarIcon className="size-4 text-primary shrink-0" />
-                <span className="text-foreground font-medium">
-                  Graduation Class of {student.graduationYear || 2026}
+              <div className="flex items-center gap-2.5 text-muted-foreground">
+                <CalendarIcon className="size-3.5 shrink-0 text-primary/80" />
+                <span className="text-foreground">
+                  Class of {student.graduationYear || 2026}
                 </span>
               </div>
             </div>
@@ -136,13 +122,13 @@ export default function StudentProfilePage() {
             {(student.linkedinUrl || student.githubUrl) && (
               <>
                 <div className="my-5 h-px bg-border/60" />
-                <div className="flex items-center justify-center gap-3">
+                <div className="flex flex-wrap justify-center gap-2">
                   {student.linkedinUrl && (
                     <a
                       href={student.linkedinUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-border/80 bg-muted/30 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-muted/60 transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted/50 transition-colors"
                     >
                       <LinkIcon className="size-3" /> LinkedIn
                     </a>
@@ -152,7 +138,7 @@ export default function StudentProfilePage() {
                       href={student.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-border/80 bg-muted/30 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-muted/60 transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted/50 transition-colors"
                     >
                       <LinkIcon className="size-3" /> GitHub
                     </a>
@@ -162,120 +148,112 @@ export default function StudentProfilePage() {
             )}
           </div>
 
-          {/* Profile Health Gauge */}
-          <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 backdrop-blur-md p-5 space-y-3">
+          {/* Minimal Profile Completeness */}
+          <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm space-y-2.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-foreground">Profile Completeness</span>
-              <span className="font-extrabold text-primary">{student.profileCompletion}%</span>
+              <span className="font-medium text-muted-foreground">Profile Completion</span>
+              <span className="font-semibold text-foreground">{student.profileCompletion}%</span>
             </div>
-            <div className="h-2 w-full rounded-full bg-muted/40 overflow-hidden">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-primary to-emerald-400 transition-all duration-500"
+                className="h-full rounded-full bg-primary transition-all duration-500"
                 style={{ width: `${student.profileCompletion}%` }}
               />
             </div>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
-              A 100% complete profile improves AI recommendation accuracy and priority consideration by 35%.
-            </p>
           </div>
         </div>
 
-        {/* Right Column — Details & Academic Pedigree */}
+        {/* Right Column — Concise Profile Sections */}
         <div className="space-y-5 lg:col-span-2">
           {/* Education */}
-          <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 backdrop-blur-md p-6">
-            <div className="flex items-center gap-2 mb-4">
+          <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+            <div className="mb-4 flex items-center gap-2">
               <GraduationCapIcon className="size-4 text-primary" />
-              <h3 className="text-base font-bold text-foreground">Academic Pedigree</h3>
+              <h3 className="text-sm font-semibold text-foreground">Education</h3>
             </div>
             <div className="space-y-3">
               {(student.education ?? []).map((edu, idx) => (
                 <div
                   key={edu.id || idx}
-                  className="rounded-xl border border-border/60 bg-muted/20 p-4 transition-colors hover:border-primary/40"
+                  className="flex flex-col gap-2 rounded-xl border border-border/60 bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h4 className="text-sm font-bold text-foreground">{edu.degree}</h4>
-                      <p className="text-xs text-muted-foreground mt-0.5">{edu.institution}</p>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h4 className="text-sm font-semibold text-foreground">{edu.degree}</h4>
+                      {edu.isCurrently && (
+                        <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                          Current
+                        </span>
+                      )}
                     </div>
-                    {edu.isCurrently && (
-                      <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400">
-                        Current
-                      </span>
-                    )}
+                    <p className="mt-0.5 text-xs text-muted-foreground">{edu.institution}</p>
                   </div>
-
-                  <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-3 text-xs text-muted-foreground sm:text-right">
                     <span>
-                      Cumulative CGPA: <strong className="text-foreground">{formatCGPA(edu.cgpa || 0)}</strong> / 10.0
+                      CGPA <strong className="text-foreground">{formatCGPA(edu.cgpa || 0)}</strong>
                     </span>
                     <span>·</span>
-                    <span>{edu.startYear} – {edu.isCurrently ? "Present" : edu.endYear}</span>
+                    <span>
+                      {edu.startYear} – {edu.isCurrently ? "Present" : edu.endYear}
+                    </span>
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Skills */}
-          <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 backdrop-blur-md p-6">
-            <div className="flex items-center gap-2 mb-3">
-              <Code2Icon className="size-4 text-primary" />
-              <h3 className="text-base font-bold text-foreground">Verified Technical Skillsets</h3>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {(student.skills ?? []).map((skill, idx) => {
-                const label =
-                  typeof skill === "string"
-                    ? skill
-                    : String((skill as { name?: string })?.name ?? "");
-                return label ? (
+          {/* Skills & Interests */}
+          <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm space-y-5">
+            <div>
+              <div className="mb-3 flex items-center gap-2">
+                <Code2Icon className="size-4 text-primary" />
+                <h3 className="text-sm font-semibold text-foreground">Skills</h3>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {skills.map((label, idx) => (
                   <span
                     key={`${label}-${idx}`}
-                    className="rounded-xl border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary"
+                    className="rounded-lg border border-primary/20 bg-primary/8 px-2.5 py-1 text-xs font-medium text-primary"
                   >
                     {label}
                   </span>
-                ) : null;
-              })}
+                ))}
+              </div>
             </div>
-          </div>
 
-          {/* Interests & Domains */}
-          <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 backdrop-blur-md p-6">
-            <div className="flex items-center gap-2 mb-3">
-              <HeartIcon className="size-4 text-rose-400" />
-              <h3 className="text-base font-bold text-foreground">Core Interests & Domains</h3>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {(student.interests ?? []).map((interest, idx) => (
-                <span
-                  key={`${interest}-${idx}`}
-                  className="rounded-xl border border-border/70 bg-muted/40 px-3 py-1 text-xs font-medium text-foreground/90"
-                >
-                  {interest}
-                </span>
-              ))}
-            </div>
+            {student.interests && student.interests.length > 0 && (
+              <div className="border-t border-border/60 pt-4">
+                <p className="mb-2.5 text-xs font-medium text-muted-foreground">Interests</p>
+                <div className="flex flex-wrap gap-2">
+                  {student.interests.map((interest, idx) => (
+                    <span
+                      key={`${interest}-${idx}`}
+                      className="rounded-lg border border-border/70 bg-muted/40 px-2.5 py-1 text-xs text-foreground/90"
+                    >
+                      {interest}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Preferences */}
-          <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 backdrop-blur-md p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <CompassIcon className="size-4 text-blue-400" />
-              <h3 className="text-base font-bold text-foreground">Internship Matching Preferences</h3>
+          <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+            <div className="mb-4 flex items-center gap-2">
+              <CompassIcon className="size-4 text-primary" />
+              <h3 className="text-sm font-semibold text-foreground">Preferences</h3>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 text-xs">
-              <div className="rounded-xl border border-border/60 bg-muted/20 p-3.5 space-y-2">
-                <span className="font-semibold text-muted-foreground uppercase tracking-wider text-[10px] block">
+            <div className="grid gap-4 sm:grid-cols-3 text-xs">
+              <div className="space-y-1.5">
+                <span className="block text-[11px] font-medium text-muted-foreground">
                   Preferred Cities
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {(student.preferredLocations ?? []).map((loc, idx) => (
                     <span
                       key={`${loc}-${idx}`}
-                      className="rounded-lg border border-border/60 bg-card px-2 py-0.5 text-xs font-medium text-foreground"
+                      className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-foreground"
                     >
                       {loc}
                     </span>
@@ -283,15 +261,15 @@ export default function StudentProfilePage() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-border/60 bg-muted/20 p-3.5 space-y-2">
-                <span className="font-semibold text-muted-foreground uppercase tracking-wider text-[10px] block">
-                  Preferred Industry Sectors
+              <div className="space-y-1.5">
+                <span className="block text-[11px] font-medium text-muted-foreground">
+                  Sectors
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {(student.preferredSectors ?? []).map((sec, idx) => (
                     <span
                       key={`${sec}-${idx}`}
-                      className="rounded-lg border border-border/60 bg-card px-2 py-0.5 text-xs font-medium text-foreground"
+                      className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-foreground"
                     >
                       {sec}
                     </span>
@@ -299,36 +277,39 @@ export default function StudentProfilePage() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-border/60 bg-muted/20 p-3.5 sm:col-span-2 flex items-center justify-between">
-                <div>
-                  <span className="font-semibold text-muted-foreground uppercase tracking-wider text-[10px] block">
-                    Work Arrangement Preference
-                  </span>
-                  <span className="text-sm font-bold text-foreground mt-0.5 block">{student.workMode}</span>
-                </div>
-                <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                  Flexible
+              <div className="space-y-1.5">
+                <span className="block text-[11px] font-medium text-muted-foreground">
+                  Work Mode
+                </span>
+                <span className="inline-block rounded-md bg-muted px-2.5 py-0.5 text-xs font-semibold text-foreground">
+                  {student.workMode}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Previous Internships */}
+          {/* Experience */}
           {student.previousInternships && student.previousInternships.length > 0 && (
-            <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 backdrop-blur-md p-6">
-              <div className="flex items-center gap-2 mb-4">
-                <BriefcaseIcon className="size-4 text-emerald-400" />
-                <h3 className="text-base font-bold text-foreground">Verified Prior Internships</h3>
+            <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+              <div className="mb-4 flex items-center gap-2">
+                <BriefcaseIcon className="size-4 text-primary" />
+                <h3 className="text-sm font-semibold text-foreground">Experience</h3>
               </div>
               <div className="space-y-3">
                 {student.previousInternships.map((exp) => (
-                  <div key={exp.id} className="rounded-xl border border-border/60 bg-muted/20 p-4 space-y-1.5">
-                    <h4 className="text-sm font-bold text-foreground">{exp.role}</h4>
+                  <div
+                    key={exp.id}
+                    className="rounded-xl border border-border/60 bg-muted/20 p-4 space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-sm font-semibold text-foreground">{exp.role}</h4>
+                      <span className="text-xs text-muted-foreground">{exp.year}</span>
+                    </div>
                     <p className="text-xs text-muted-foreground">
-                      {exp.company} · {exp.duration} · {exp.year}
+                      {exp.company} · {exp.duration}
                     </p>
                     {exp.description && (
-                      <p className="text-xs text-muted-foreground/90 mt-1 leading-relaxed">
+                      <p className="pt-1 text-xs text-muted-foreground leading-relaxed">
                         {exp.description}
                       </p>
                     )}
@@ -339,6 +320,14 @@ export default function StudentProfilePage() {
           )}
         </div>
       </div>
+
+      <AvatarPickerDialog
+        open={avatarDialogOpen}
+        onOpenChange={setAvatarDialogOpen}
+        currentAvatar={student.avatar}
+        fullName={student.fullName}
+        onSave={updateAvatar}
+      />
     </div>
   );
 }

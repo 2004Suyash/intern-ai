@@ -208,3 +208,59 @@ export function getLocalCompanyProfile(userId: string) {
     (userId === "u11_seed" ? mockCompanies[0] : null)
   );
 }
+
+export function saveLocalStudentAvatar(
+  params: { userId: string; email?: string; name?: string },
+  avatar: string
+): void {
+  if (typeof window === "undefined") return;
+  const emailLower = params.email?.toLowerCase();
+
+  try {
+    const custom = JSON.parse(localStorage.getItem(CUSTOM_STUDENTS_KEY) || "[]");
+    const idx = custom.findIndex(
+      (s: { userId?: string; email?: string }) =>
+        s.userId === params.userId ||
+        (emailLower && String(s.email || "").toLowerCase() === emailLower)
+    );
+
+    if (idx >= 0) {
+      custom[idx] = {
+        ...custom[idx],
+        avatar,
+        profilePhoto: avatar,
+        updatedAt: new Date().toISOString(),
+      };
+    } else {
+      const base =
+        mockStudents.find(
+          (s) =>
+            s.userId === params.userId ||
+            (emailLower && s.email.toLowerCase() === emailLower)
+        ) ?? mockStudents[0];
+
+      custom.push({
+        ...base,
+        id: `s_${params.userId}`,
+        userId: params.userId,
+        fullName: params.name || base.fullName,
+        email: emailLower || base.email,
+        avatar,
+        profilePhoto: avatar,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+    localStorage.setItem(CUSTOM_STUDENTS_KEY, JSON.stringify(custom));
+
+    const users = getStoredUsers();
+    const uIdx = users.findIndex(
+      (u) => u.id === params.userId || (emailLower && u.email.toLowerCase() === emailLower)
+    );
+    if (uIdx >= 0) {
+      (users[uIdx] as StoredUser & { avatar?: string }).avatar = avatar;
+      localStorage.setItem(REGISTERED_USERS_KEY, JSON.stringify(users));
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
