@@ -4,8 +4,9 @@
  */
 
 export function getApiBaseUrl(): string {
-  if (process.env.NEXT_PUBLIC_API_URL) {
-    return process.env.NEXT_PUBLIC_API_URL;
+  const configured = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
+  if (configured) {
+    return configured.endsWith("/api") ? configured : `${configured}/api`;
   }
 
   if (typeof window !== "undefined") {

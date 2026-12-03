@@ -5,6 +5,7 @@ import path from "path";
 import swaggerUi from "swagger-ui-express";
 
 import { corsMiddleware } from "./config/cors";
+import { connectDatabase } from "./config/database";
 import { env } from "./config/env";
 import { swaggerSpec } from "./config/swagger";
 import { errorHandler, notFound } from "./middleware/errorMiddleware";
@@ -12,6 +13,8 @@ import { globalRateLimiter } from "./middleware/rateLimitMiddleware";
 import apiRouter from "./routes";
 
 const app = express();
+
+app.set("trust proxy", 1);
 
 /* ── Security ────────────────────────────────────────────── */
 app.use(helmet());
@@ -26,9 +29,26 @@ app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 if (env.isDev) app.use(morgan("dev"));
 
 /* ── Static uploads ──────────────────────────────────────── */
-app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
+const staticUploadsDir = process.env.VERCEL
+  ? "/tmp/uploads"
+  : path.join(__dirname, "../uploads");
+app.use("/uploads", express.static(staticUploadsDir));
 
-/* ── Health check ────────────────────────────────────────── */
+/* ── Root & Health check ─────────────────────────────────── */
+app.get("/", (_req, res) => {
+  res.status(200).json({
+    success: true,
+    service: "SIH25033 InternAI Backend API",
+    health: "/api/health",
+    docs: "/api-docs",
+    environment: env.nodeEnv,
+  });
+});
+
+app.get("/favicon.ico", (_req, res) => {
+  res.status(204).end();
+});
+
 app.get("/api/health", (_req, res) => {
   res.status(200).json({
     success: true,
@@ -50,6 +70,12 @@ app.use(
 app.get("/api-docs.json", (_req, res) => res.json(swaggerSpec));
 
 /* ── API Routes ──────────────────────────────────────────── */
+app.use("/api", async (_req, _res, next) => {
+  if (env.nodeEnv !== "test") {
+    await connectDatabase();
+  }
+  next();
+});
 app.use("/api", apiRouter);
 
 /* ── 404 + Error handler ─────────────────────────────────── */

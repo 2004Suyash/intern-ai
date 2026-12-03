@@ -33,6 +33,8 @@ const MONGO_OPTIONS: mongoose.ConnectOptions = {
 };
 
 let hasConnectedOnce = false;
+let indexesInitialized = false;
+let connectingPromise: Promise<void> | null = null;
 
 const REGISTERED_MODELS = [
   User,
@@ -76,23 +78,35 @@ async function initializeCollectionsAndIndexes(): Promise<void> {
 }
 
 export async function connectDatabase(): Promise<void> {
-  try {
-    await mongoose.connect(env.mongoUri, MONGO_OPTIONS);
-    hasConnectedOnce = true;
-    console.log(
-      `✅ MongoDB connected: ${mongoose.connection.host}/${mongoose.connection.name}`
-    );
-    await initializeCollectionsAndIndexes();
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    console.error(`❌ MongoDB connection failed: ${message}`);
-    if (message.includes("IP") || message.includes("whitelist") || message.includes("SSL alert")) {
-      console.error(
-        "👉 Atlas IP Whitelist Action: Open MongoDB Atlas -> Security -> Network Access -> Add Current IP Address (or 0.0.0.0/0 for dynamic dev IPs)."
+  if (mongoose.connection.readyState === 1) return;
+  if (connectingPromise) return connectingPromise;
+
+  connectingPromise = (async () => {
+    try {
+      await mongoose.connect(env.mongoUri, MONGO_OPTIONS);
+      hasConnectedOnce = true;
+      console.log(
+        `✅ MongoDB connected: ${mongoose.connection.host}/${mongoose.connection.name}`
       );
+      if (!indexesInitialized) {
+        await initializeCollectionsAndIndexes();
+        indexesInitialized = true;
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error(`❌ MongoDB connection failed: ${message}`);
+      if (message.includes("IP") || message.includes("whitelist") || message.includes("SSL alert")) {
+        console.error(
+          "👉 Atlas IP Whitelist Action: Open MongoDB Atlas -> Security -> Network Access -> Add Current IP Address (or 0.0.0.0/0 for dynamic dev IPs)."
+        );
+      }
+      console.warn("⚠️  Running Express server in resilient mode (database offline).");
+    } finally {
+      connectingPromise = null;
     }
-    console.warn("⚠️  Running Express server in resilient mode (database offline).");
-  }
+  })();
+
+  return connectingPromise;
 }
 
 mongoose.connection.on("disconnected", () => {

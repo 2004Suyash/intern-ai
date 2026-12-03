@@ -5,9 +5,13 @@ import { logger }        from "./utils/logger";
 import fs                from "fs";
 import path              from "path";
 
-// Ensure upload directory exists
-const uploadDir = path.join(__dirname, "../uploads/resumes");
-if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+// Ensure upload directory exists (use writable /tmp on Vercel)
+const uploadDir = process.env.VERCEL
+  ? "/tmp/uploads/resumes"
+  : path.join(__dirname, "../uploads/resumes");
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
 
 async function startServer(): Promise<void> {
   await connectDatabase();
@@ -54,7 +58,11 @@ async function startServer(): Promise<void> {
   });
 }
 
-startServer().catch((err) => {
-  logger.error("Failed to start server:", err);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  startServer().catch((err) => {
+    logger.error("Failed to start server:", err);
+    process.exit(1);
+  });
+}
+
+export default app;
