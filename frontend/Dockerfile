@@ -6,7 +6,7 @@
 # Example: docker build -f frontend/Dockerfile --build-arg NEXT_PUBLIC_API_URL=http://localhost:5001/api -t internai-frontend .
 # ==============================================================================
 
-FROM node:20-alpine AS base
+FROM node:25-alpine AS base
 WORKDIR /app
 
 # ------------------------------------------------------------------------------
@@ -38,7 +38,7 @@ RUN npm run build --workspace=frontend
 # ------------------------------------------------------------------------------
 # Stage 3: Minimal non-root runtime image
 # ------------------------------------------------------------------------------
-FROM node:20-alpine AS runner
+FROM node:25-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
