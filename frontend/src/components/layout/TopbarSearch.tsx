@@ -37,6 +37,19 @@ export function TopbarSearch({
   const [searchQuery, setSearchQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        inputRef.current?.focus();
+        setIsOpen(true);
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -62,6 +75,8 @@ export function TopbarSearch({
       })
       .slice(0, 6);
   }, [items, searchQuery]);
+
+  const quickItems = useMemo(() => items.slice(0, 5), [items]);
 
   const navigateTo = (targetHref: string) => {
     setIsOpen(false);
@@ -95,11 +110,12 @@ export function TopbarSearch({
   };
 
   return (
-    <div ref={containerRef} className="relative hidden md:flex items-center flex-1 max-w-md mx-6">
+    <div ref={containerRef} className="relative hidden md:flex items-center flex-1 max-w-lg mx-6">
       <form onSubmit={handleSearch} className="w-full">
         <div className="relative w-full">
           <SearchIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
           <input
+            ref={inputRef}
             type="text"
             placeholder={placeholder}
             value={searchQuery}
@@ -109,32 +125,42 @@ export function TopbarSearch({
               setIsOpen(true);
             }}
             onKeyDown={(e) => {
-              if (e.key === "Escape") setIsOpen(false);
+              if (e.key === "Escape") {
+                setIsOpen(false);
+                inputRef.current?.blur();
+              }
             }}
-            className="w-full h-9 pl-9 pr-8 rounded-xl border border-border/70 bg-card/60 text-xs font-medium text-foreground placeholder:text-muted-foreground/70 transition-all focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 dark:bg-white/[0.04] dark:border-white/10"
+            className="w-full h-9 pl-9 pr-14 rounded-xl border border-border/70 bg-muted/30 text-xs font-medium text-foreground placeholder:text-muted-foreground/75 transition-all focus:outline-none focus:bg-background focus:border-orange-500/60 focus:ring-2 focus:ring-orange-500/20 dark:bg-white/[0.04] dark:border-white/10 dark:focus:bg-white/[0.06]"
           />
-          {searchQuery && (
+          {searchQuery ? (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
+              aria-label="Clear search"
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
             >
               <XIcon className="size-3.5" />
             </button>
+          ) : (
+            <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 hidden lg:inline-flex items-center rounded-md border border-border/80 bg-background/80 px-1.5 py-0.5 text-[10px] font-mono font-medium text-muted-foreground dark:border-white/10 dark:bg-white/[0.06]">
+              Ctrl K
+            </kbd>
           )}
         </div>
       </form>
 
-      {isOpen && searchQuery.trim() && (
-        <div className="absolute left-0 right-0 top-full mt-2 rounded-2xl border border-border/90 bg-popover dark:bg-[#0d1220] p-2 shadow-[0_20px_50px_rgba(0,0,0,0.8)] dark:border-white/20 z-[99999] select-none animate-in fade-in-0 duration-150">
-          <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground font-mono flex items-center justify-between border-b border-border/50 dark:border-white/10 pb-1 mb-1">
-            <span>{dropdownHeading}</span>
-            <span className="text-[9px] text-primary">Press Enter ↵</span>
+      {isOpen && (
+        <div className="absolute left-0 right-0 top-full mt-2 rounded-2xl border border-border bg-popover p-2 shadow-xl dark:border-white/15 dark:bg-[#0d1220] dark:shadow-[0_20px_50px_rgba(0,0,0,0.75)] z-[99999] select-none animate-in fade-in-0 duration-150">
+          <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground font-mono flex items-center justify-between border-b border-border/60 dark:border-white/10 pb-1.5 mb-1.5">
+            <span>{searchQuery.trim() ? dropdownHeading : "Quick Navigation"}</span>
+            <span className="text-[9px] text-orange-600 dark:text-orange-400">
+              {searchQuery.trim() ? "Press Enter ↵" : "Esc to close"}
+            </span>
           </div>
 
-          {filteredItems.length > 0 ? (
+          {(searchQuery.trim() ? filteredItems : quickItems).length > 0 ? (
             <div className="space-y-1">
-              {filteredItems.map((item) => {
+              {(searchQuery.trim() ? filteredItems : quickItems).map((item) => {
                 const Icon = item.icon;
                 return (
                   <button
@@ -163,7 +189,7 @@ export function TopbarSearch({
                 );
               })}
 
-              {FallbackIcon && (
+              {searchQuery.trim() && FallbackIcon && (
                 <button
                   type="button"
                   onClick={() =>

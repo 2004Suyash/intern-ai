@@ -68,6 +68,12 @@ export function DashboardTopbar({
   menuLinks,
   onSignOut,
 }: DashboardTopbarProps) {
+  const displayName = user?.name || shortRoleLabel || "Account";
+  const roleSublabel = shortRoleLabel ?? roleTitle;
+  const showRoleSublabel =
+    Boolean(roleSublabel) &&
+    !displayName.toLowerCase().includes(roleSublabel.toLowerCase());
+
   return (
     <header className="relative z-30 flex h-16 items-center justify-between border-b border-border/80 bg-background/85 px-4 sm:px-6 backdrop-blur-xl">
       <div className="flex items-center gap-3">
@@ -99,35 +105,37 @@ export function DashboardTopbar({
         FallbackIcon={SearchFallbackIcon}
       />
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2.5">
         <ThemeToggle />
 
         <div className="relative">
           <Link
             href={notificationsHref}
             aria-label="Notifications"
-            className="flex size-9 items-center justify-center rounded-xl border border-slate-200 bg-background text-foreground transition-colors hover:border-slate-300 hover:bg-muted/40 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/20"
+            className="flex size-9 items-center justify-center rounded-xl border border-border/70 bg-background text-foreground transition-colors hover:border-orange-500/40 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/20"
           >
             <BellIcon className="size-4" />
           </Link>
           {unreadCount > 0 && (
-            <span className="pointer-events-none absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-orange-600 text-[9px] font-bold text-white">
+            <span className="pointer-events-none absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-orange-600 text-[9px] font-bold text-white shadow-sm">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
         </div>
+
+        <div className="hidden sm:block h-5 w-px bg-border/70 dark:bg-white/10 mx-0.5" />
 
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
               showExpandedProfileTrigger ? (
                 <button
-                  className="flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-background px-2 text-left outline-none transition-colors hover:border-slate-300 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-orange-500/30 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/20 cursor-pointer"
+                  className="flex h-9 items-center gap-2.5 rounded-xl border border-border/70 bg-background px-2.5 text-left outline-none transition-colors hover:border-orange-500/40 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-orange-500/30 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/20 cursor-pointer"
                   aria-label="User menu"
                 />
               ) : (
                 <button
-                  className="flex size-9 items-center justify-center rounded-xl border border-slate-200 bg-background outline-none transition-colors hover:border-slate-300 focus-visible:ring-2 focus-visible:ring-orange-500/30 dark:border-white/10 dark:bg-white/[0.04] cursor-pointer"
+                  className="flex size-9 items-center justify-center rounded-xl border border-border/70 bg-background outline-none transition-colors hover:border-orange-500/40 focus-visible:ring-2 focus-visible:ring-orange-500/30 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/20 cursor-pointer"
                   aria-label="User menu"
                 />
               )
@@ -143,15 +151,17 @@ export function DashboardTopbar({
             </Avatar>
             {showExpandedProfileTrigger && (
               <>
-                <div className="hidden xl:block min-w-0 pr-0.5">
+                <div className="hidden lg:block min-w-0 pr-0.5 max-w-[140px]">
                   <p className="text-xs font-semibold text-foreground leading-tight truncate">
-                    {user?.name || "Student"}
+                    {displayName}
                   </p>
-                  <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">
-                    {shortRoleLabel ?? roleTitle}
-                  </p>
+                  {showRoleSublabel && (
+                    <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">
+                      {roleSublabel}
+                    </p>
+                  )}
                 </div>
-                <ChevronDownIcon className="size-3.5 text-muted-foreground hidden xl:block" />
+                <ChevronDownIcon className="size-3.5 text-muted-foreground hidden lg:block" />
               </>
             )}
           </DropdownMenuTrigger>
@@ -159,8 +169,16 @@ export function DashboardTopbar({
           <DropdownMenuContent
             align="end"
             sideOffset={8}
-            className="w-48 rounded-xl border border-slate-200 bg-popover p-1.5 shadow-lg ring-0 dark:border-white/12 dark:bg-[#0e1424]"
+            className="w-56 rounded-xl border border-border bg-popover p-1.5 shadow-xl ring-0 dark:border-white/12 dark:bg-[#0e1424]"
           >
+            <div className="px-2.5 py-2 mb-1 border-b border-border/70 dark:border-white/[0.08]">
+              <p className="text-xs font-semibold text-foreground truncate">
+                {displayName}
+              </p>
+              <p className="text-[11px] text-muted-foreground truncate mt-0.5">
+                {user?.email || roleTitle}
+              </p>
+            </div>
             {menuLinks.map((item) => {
               const Icon = item.icon;
               return (

@@ -52,7 +52,7 @@ export function FilterBar({
           value={values[filter.key] ?? "all"}
           onValueChange={(val) => onChange(filter.key, val ?? "all")}
         >
-          <SelectTrigger className="h-8 w-36 text-xs">
+          <SelectTrigger className="h-8 min-w-[140px] w-auto text-xs">
             <SelectValue>
               {(val: string) =>
                 !val || val === "all"

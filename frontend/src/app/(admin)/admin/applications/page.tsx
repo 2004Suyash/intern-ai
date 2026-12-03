@@ -1,59 +1,56 @@
 "use client";
 
 import { useState } from "react";
-import {
-  ClipboardListIcon, SearchIcon, FilterIcon, ArrowUpRightIcon,
-  CheckCircle2Icon, ClockIcon, XCircleIcon, SparklesIcon,
-  Building2Icon, UserIcon, ArrowRightIcon,
-} from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SearchInput } from "@/components/common/SearchInput";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { DataTable, type Column } from "@/components/common/DataTable";
-import { FilterBar } from "@/components/common/FilterBar";
 import { LinkButton } from "@/components/ui/button";
 import { useAdmin } from "@/hooks/useAdmin";
 import { formatDate } from "@/lib/formatters";
 import type { Application } from "@/types/application";
 import { ROUTES } from "@/lib/constants";
-import Link from "next/link";
+import { cn } from "@/lib/utils";
+
+const STATUS_TABS = ["All", "Applied", "Shortlisted", "Allocated", "Rejected"] as const;
 
 export default function AdminApplicationsPage() {
   const { applications } = useAdmin();
   const [search, setSearch] = useState("");
-  const [filters, setFilters] = useState<Record<string, string>>({});
+  const [statusFilter, setStatusFilter] = useState<string>("All");
+
+  const counts = {
+    All: applications.length,
+    Applied: applications.filter((a) => a.status === "Applied").length,
+    Shortlisted: applications.filter((a) => a.status === "Shortlisted").length,
+    Allocated: applications.filter((a) => a.status === "Allocated").length,
+    Rejected: applications.filter((a) => a.status === "Rejected").length,
+  };
 
   const filtered = applications.filter((a) => {
-    const q = search.toLowerCase();
+    const q = search.trim().toLowerCase();
     const matchSearch =
-      !search ||
+      !q ||
       a.studentName.toLowerCase().includes(q) ||
       a.internshipTitle.toLowerCase().includes(q) ||
       a.companyName.toLowerCase().includes(q);
-    const matchStatus = !filters.status || filters.status === "all" || a.status === filters.status;
+    const matchStatus = statusFilter === "All" || a.status === statusFilter;
     return matchSearch && matchStatus;
   });
-
-  const totalApplied = applications.length;
-  const totalAllocated = applications.filter((a) => a.status === "Allocated").length;
-  const totalShortlisted = applications.filter((a) => a.status === "Shortlisted").length;
-  const avgScore = totalApplied > 0
-    ? (applications.reduce((acc, a) => acc + (a.matchScore || 0), 0) / totalApplied).toFixed(1)
-    : "0.0";
 
   const columns: Column<Application>[] = [
     {
       key: "student",
-      header: "Candidate Name",
+      header: "Candidate",
       cell: (a) => (
-        <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-blue-500/20 to-indigo-500/30 border border-blue-500/30 flex items-center justify-center text-blue-400 font-bold text-xs shrink-0">
+        <div className="flex items-center gap-2.5 max-w-[200px]">
+          <div className="flex size-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold text-xs shrink-0">
             {a.studentName.slice(0, 2).toUpperCase()}
           </div>
-          <div>
-            <p className="text-sm font-semibold text-foreground">{a.studentName}</p>
-            <p className="text-[11px] text-muted-foreground flex items-center gap-1">
-              <UserIcon className="h-3 w-3" /> ID: {a.studentId.slice(0, 8)}...
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-foreground truncate">{a.studentName}</p>
+            <p className="text-[11px] text-muted-foreground font-mono truncate">
+              {a.studentId}
             </p>
           </div>
         </div>
@@ -61,31 +58,33 @@ export default function AdminApplicationsPage() {
     },
     {
       key: "internship",
-      header: "Applied Role & Corporate Host",
+      header: "Role & Company",
       cell: (a) => (
-        <div>
-          <p className="text-sm font-medium text-foreground">{a.internshipTitle}</p>
-          <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5">
-            <Building2Icon className="h-3 w-3 text-muted-foreground" />
-            {a.companyName}
-          </p>
+        <div className="max-w-[230px]">
+          <p className="text-xs font-medium text-foreground truncate">{a.internshipTitle}</p>
+          <p className="text-[11px] text-muted-foreground truncate">{a.companyName}</p>
         </div>
       ),
     },
     {
       key: "score",
-      header: "Match Precision",
+      header: "Match Score",
       cell: (a) => (
         <div className="flex items-center gap-2">
-          <div className="w-16 bg-muted/60 dark:bg-white/10 rounded-full h-2 overflow-hidden">
+          <div className="w-16 bg-muted rounded-full h-1.5 overflow-hidden">
             <div
-              className={`h-full rounded-full ${
-                a.matchScore >= 80 ? "bg-emerald-500" : a.matchScore >= 60 ? "bg-amber-500" : "bg-rose-500"
-              }`}
+              className={cn(
+                "h-full rounded-full",
+                a.matchScore >= 80
+                  ? "bg-emerald-500"
+                  : a.matchScore >= 60
+                  ? "bg-amber-500"
+                  : "bg-rose-500"
+              )}
               style={{ width: `${a.matchScore}%` }}
             />
           </div>
-          <span className="text-xs font-bold">{a.matchScore}%</span>
+          <span className="text-xs font-semibold tabular-nums">{a.matchScore}%</span>
         </div>
       ),
     },
@@ -96,106 +95,88 @@ export default function AdminApplicationsPage() {
     },
     {
       key: "applied",
-      header: "Timestamp",
-      cell: (a) => <span className="text-xs text-muted-foreground">{formatDate(a.appliedAt)}</span>,
+      header: "Submitted",
+      className: "hidden md:table-cell",
+      cell: (a) => (
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {formatDate(a.appliedAt)}
+        </span>
+      ),
     },
     {
       key: "actions",
-      header: "Audit Action",
+      header: "",
+      className: "text-right",
       cell: (a) => (
-        <LinkButton
-          href={`${ROUTES.admin.applications}/${a.id}`}
-          variant="outline"
-          size="sm"
-          className="border-primary/20 hover:border-primary/50 text-xs gap-1 group"
-        >
-          Review <ArrowRightIcon className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
-        </LinkButton>
+        <div className="flex justify-end">
+          <LinkButton
+            href={`${ROUTES.admin.applications}/${a.id}`}
+            variant="ghost"
+            size="sm"
+            className="h-7 rounded-lg px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+          >
+            Review
+          </LinkButton>
+        </div>
       ),
     },
   ];
 
   return (
-    <div className="space-y-8 pb-12">
-      {/* Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-br from-[#0c1222] via-[#0f172a] to-[#1e1338] p-6 sm:p-8 md:p-10 shadow-2xl backdrop-blur-xl">
-        <div className="absolute -top-32 -right-24 h-96 w-96 rounded-full bg-gradient-to-br from-primary/20 via-purple-500/15 to-transparent blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-gradient-to-tr from-cyan-500/15 via-blue-500/10 to-transparent blur-3xl pointer-events-none" />
+    <div className="space-y-5 pb-12">
+      <PageHeader
+        title="Applications"
+        description={`${applications.length} submissions · ${counts.Shortlisted} shortlisted · ${counts.Allocated} allocated`}
+      />
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-semibold uppercase tracking-wider backdrop-blur-md">
-              <ClipboardListIcon className="h-3.5 w-3.5" />
-              National Application Ledger
-            </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
-              Applicant <span className="bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">Pipeline</span>
-            </h1>
-            <p className="text-sm sm:text-base text-slate-300/90 leading-relaxed font-normal">
-              Audit and supervise all student submissions submitted across participating ministries and private corporate internships in real time.
-            </p>
+      <div className="rounded-2xl border border-border/80 bg-card shadow-sm overflow-hidden">
+        <div className="flex flex-col gap-3 border-b border-border/70 p-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border/70 bg-muted/40 p-1 w-fit">
+            {STATUS_TABS.map((tab) => {
+              const active = statusFilter === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setStatusFilter(tab)}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all cursor-pointer",
+                    active
+                      ? "bg-background text-foreground shadow-xs font-semibold"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <span>{tab}</span>
+                  <span
+                    className={cn(
+                      "rounded-md px-1.5 text-[10px] tabular-nums",
+                      active
+                        ? "bg-orange-500/10 text-orange-600 dark:text-orange-400"
+                        : "text-muted-foreground/80"
+                    )}
+                  >
+                    {counts[tab]}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Quick Metrics */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-3.5 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md">
-              <p className="text-[11px] font-medium text-slate-400">Total Entries</p>
-              <p className="text-xl font-black text-white mt-0.5">{totalApplied}</p>
-            </div>
-            <div className="p-3.5 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md">
-              <p className="text-[11px] font-medium text-slate-400">Shortlisted</p>
-              <p className="text-xl font-black text-amber-400 mt-0.5">{totalShortlisted}</p>
-            </div>
-            <div className="p-3.5 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md">
-              <p className="text-[11px] font-medium text-slate-400">Allocated</p>
-              <p className="text-xl font-black text-emerald-400 mt-0.5">{totalAllocated}</p>
-            </div>
-            <div className="p-3.5 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md">
-              <p className="text-[11px] font-medium text-slate-400">Avg Precision</p>
-              <p className="text-xl font-black text-cyan-400 mt-0.5">{avgScore}%</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Filter and Search Bar */}
-      <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 p-5 shadow-lg backdrop-blur-md space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <SearchInput
             value={search}
             onChange={setSearch}
-            placeholder="Search candidate name, internship title, or corporate host…"
-            className="w-full md:max-w-md"
+            placeholder="Search candidate, role, or company..."
+            className="w-full lg:w-72"
           />
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="font-semibold text-foreground">{filtered.length}</span> results found
-          </div>
         </div>
 
-        <FilterBar
-          filters={[
-            {
-              key: "status",
-              placeholder: "All Pipeline Statuses",
-              options: [
-                { label: "Applied", value: "Applied" },
-                { label: "Shortlisted", value: "Shortlisted" },
-                { label: "Allocated", value: "Allocated" },
-                { label: "Rejected", value: "Rejected" },
-                { label: "Waitlisted", value: "Waitlisted" },
-                { label: "Withdrawn", value: "Withdrawn" },
-              ],
-            },
-          ]}
-          values={filters}
-          onChange={(k, v) => setFilters((p) => ({ ...p, [k]: v }))}
-          onClear={() => setFilters({})}
+        <DataTable
+          columns={columns}
+          data={filtered}
+          keyExtractor={(a) => a.id}
+          emptyTitle="No applications match current filters"
+          className="border-0 rounded-none bg-transparent"
         />
-      </div>
-
-      {/* Cyber DataTable */}
-      <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 shadow-xl backdrop-blur-md overflow-hidden">
-        <DataTable columns={columns} data={filtered} emptyTitle="No matching applications found" />
       </div>
     </div>
   );

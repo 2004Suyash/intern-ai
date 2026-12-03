@@ -1,93 +1,97 @@
 "use client";
 
 import { useState } from "react";
+import { ShieldCheckIcon } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SearchInput } from "@/components/common/SearchInput";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { DataTable, type Column } from "@/components/common/DataTable";
-import { FilterBar } from "@/components/common/FilterBar";
 import { LinkButton } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAdmin } from "@/hooks/useAdmin";
 import { formatDate } from "@/lib/formatters";
 import type { Company } from "@/types/company";
 import { ROUTES } from "@/lib/constants";
-import {
-  Building2Icon,
-  ShieldCheckIcon,
-  BriefcaseIcon,
-  UsersIcon,
-  CheckCircle2Icon,
-  ArrowRightIcon
-} from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const STATUS_TABS = ["All", "Verified", "Pending", "Rejected"] as const;
 
 export default function AdminCompaniesPage() {
   const { companies } = useAdmin();
   const [search, setSearch] = useState("");
-  const [filters, setFilters] = useState<Record<string, string>>({});
+  const [statusFilter, setStatusFilter] = useState<string>("All");
+
+  const counts = {
+    All: companies.length,
+    Verified: companies.filter((c) => c.verificationStatus === "Verified").length,
+    Pending: companies.filter((c) => c.verificationStatus === "Pending").length,
+    Rejected: companies.filter((c) => c.verificationStatus === "Rejected").length,
+  };
 
   const filtered = companies.filter((c) => {
-    const q = search.toLowerCase();
+    const q = search.trim().toLowerCase();
     const matchSearch =
-      !search ||
+      !q ||
       c.companyName.toLowerCase().includes(q) ||
       c.email.toLowerCase().includes(q) ||
       c.sector.toLowerCase().includes(q);
-    const matchStatus = !filters.status || filters.status === "all" || c.verificationStatus === filters.status;
+    const matchStatus = statusFilter === "All" || c.verificationStatus === statusFilter;
     return matchSearch && matchStatus;
   });
-
-  const totalActiveInternships = companies.reduce((acc, c) => acc + (c.activeInternships || 0), 0);
-  const verifiedCompanies = companies.filter((c) => c.verificationStatus === "Verified").length;
 
   const columns: Column<Company>[] = [
     {
       key: "name",
-      header: "Enterprise Partner",
+      header: "Company",
       cell: (c) => (
-        <div className="flex items-center gap-3">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 border border-primary/25 text-primary font-bold text-xs shrink-0">
+        <div className="flex items-center gap-2.5 max-w-[220px]">
+          <div className="flex size-8 items-center justify-center rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 font-semibold text-xs shrink-0">
             {c.companyName?.slice(0, 2).toUpperCase() || "CP"}
           </div>
-          <div>
-            <p className="text-sm font-bold text-foreground">{c.companyName}</p>
-            <p className="text-xs text-muted-foreground">{c.email}</p>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-foreground truncate">{c.companyName}</p>
+            <p className="text-[11px] text-muted-foreground truncate">{c.email}</p>
           </div>
         </div>
       ),
     },
     {
       key: "sector",
-      header: "Industry Sector",
+      header: "Sector",
       cell: (c) => (
-        <span className="inline-flex rounded-lg border border-border/80 bg-muted/30 px-2 py-0.5 text-xs font-semibold text-foreground">
+        <span className="inline-flex max-w-[160px] truncate rounded-md border border-border/80 bg-muted/40 px-2 py-0.5 text-xs font-medium text-foreground">
           {c.sector}
         </span>
       ),
     },
     {
       key: "location",
-      header: "Headquarters",
-      cell: (c) => <span className="text-xs text-muted-foreground">{c.city}, {c.state}</span>,
+      header: "Location",
+      className: "hidden md:table-cell",
+      cell: (c) => (
+        <span className="block max-w-[150px] truncate text-xs text-muted-foreground">
+          {c.city}, {c.state}
+        </span>
+      ),
     },
     {
       key: "internships",
-      header: "Capacity Ratio",
+      header: "Openings",
       cell: (c) => (
-        <div className="text-xs">
-          <span className="font-bold text-foreground">{c.activeInternships}</span>
-          <span className="text-muted-foreground">/{c.totalInternships} Active Roles</span>
-        </div>
+        <span className="text-xs text-muted-foreground tabular-nums">
+          <span className="font-semibold text-foreground">{c.activeInternships}</span> /{" "}
+          {c.totalInternships} active
+        </span>
       ),
     },
     {
       key: "status",
-      header: "Accreditation",
+      header: "Status",
       cell: (c) => (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <StatusBadge status={c.verificationStatus} />
           {!c.isActive && (
-            <Badge variant="outline" className="text-xs border-rose-500/30 text-rose-400">
+            <Badge variant="outline" className="text-[10px] text-rose-600 dark:text-rose-400">
               Suspended
             </Badge>
           )}
@@ -97,101 +101,101 @@ export default function AdminCompaniesPage() {
     {
       key: "joined",
       header: "Onboarded",
-      cell: (c) => <span className="text-xs text-muted-foreground">{formatDate(c.createdAt)}</span>,
+      className: "hidden xl:table-cell",
+      cell: (c) => (
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {formatDate(c.createdAt)}
+        </span>
+      ),
     },
     {
       key: "actions",
-      header: "Actions",
+      header: "",
+      className: "text-right",
       cell: (c) => (
-        <LinkButton
-          href={`${ROUTES.admin.companies}/${c.id}`}
-          size="sm"
-          className="rounded-xl font-semibold bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30"
-        >
-          View Enterprise
-        </LinkButton>
+        <div className="flex justify-end">
+          <LinkButton
+            href={`${ROUTES.admin.companies}/${c.id}`}
+            size="sm"
+            variant="ghost"
+            className="h-7 rounded-lg px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+          >
+            View
+          </LinkButton>
+        </div>
       ),
     },
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 pb-12">
       <PageHeader
-        title="Enterprise Partner Directory"
-        description={`Managing ${companies.length} corporate employers registered with verified internship programs.`}
-      />
+        title="Companies"
+        description={`${companies.length} partner organizations · ${counts.Verified} verified · ${counts.Pending} pending approval`}
+      >
+        <LinkButton
+          href={ROUTES.admin.companyVerification}
+          variant="outline"
+          size="sm"
+          className="h-9 rounded-xl px-3.5 text-xs font-medium"
+        >
+          <ShieldCheckIcon className="size-3.5 mr-1.5 text-orange-500" />
+          <span>Verification Queue</span>
+          {counts.Pending > 0 && (
+            <span className="ml-1.5 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400 tabular-nums">
+              {counts.Pending}
+            </span>
+          )}
+        </LinkButton>
+      </PageHeader>
 
-      {/* Hero Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/15 via-primary/5 to-transparent p-6 shadow-xl shadow-primary/5 backdrop-blur-md">
-        <div className="absolute -right-10 -top-10 size-48 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary backdrop-blur-md">
-              <Building2Icon className="size-3.5 text-primary" />
-              <span>Corporate Accreditation & Compliance</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              National Corporate Host Partner Network
-            </h2>
-            <p className="max-w-2xl text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Verify corporate legal standing (MCA/CIN), GST registration, workplace health and safety compliance, and minimum stipend disbursement records.
-            </p>
+      <div className="rounded-2xl border border-border/80 bg-card shadow-sm overflow-hidden">
+        <div className="flex flex-col gap-3 border-b border-border/70 p-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border/70 bg-muted/40 p-1 w-fit">
+            {STATUS_TABS.map((tab) => {
+              const active = statusFilter === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setStatusFilter(tab)}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all cursor-pointer",
+                    active
+                      ? "bg-background text-foreground shadow-xs font-semibold"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <span>{tab}</span>
+                  <span
+                    className={cn(
+                      "rounded-md px-1.5 text-[10px] tabular-nums",
+                      active
+                        ? "bg-orange-500/10 text-orange-600 dark:text-orange-400"
+                        : "text-muted-foreground/80"
+                    )}
+                  >
+                    {counts[tab]}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="grid grid-cols-2 gap-3 shrink-0 sm:flex sm:items-center">
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-center backdrop-blur-sm">
-              <span className="text-xs text-emerald-400 block">Verified Partners</span>
-              <span className="text-sm font-bold text-emerald-400">{verifiedCompanies} Accredited</span>
-            </div>
-            <div className="rounded-xl border border-border/70 bg-card/60 p-3 text-center backdrop-blur-sm">
-              <span className="text-xs text-muted-foreground block">Active Openings</span>
-              <span className="text-sm font-bold text-foreground">{totalActiveInternships} Live Roles</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Filter and Search Bar */}
-      <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card/85 dark:bg-[#0e1322]/85 p-5 backdrop-blur-md space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <SearchInput
             value={search}
             onChange={setSearch}
-            placeholder="Search by company name, corporate email, or sector…"
-            className="max-w-md w-full"
+            placeholder="Search by company, email, or sector..."
+            className="w-full lg:w-72"
           />
-
-          <span className="text-xs font-medium text-muted-foreground">
-            Displaying {filtered.length} of {companies.length} employers
-          </span>
         </div>
 
-        <FilterBar
-          filters={[
-            {
-              key: "status",
-              placeholder: "All Verification Statuses",
-              options: [
-                { label: "Verified", value: "Verified" },
-                { label: "Pending", value: "Pending" },
-                { label: "Rejected", value: "Rejected" },
-                { label: "Suspended", value: "Suspended" },
-              ],
-            },
-          ]}
-          values={filters}
-          onChange={(k, v) => setFilters((p) => ({ ...p, [k]: v }))}
-          onClear={() => setFilters({})}
-        />
-      </div>
-
-      {/* Enhanced Table */}
-      <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#0e1322]/90 backdrop-blur-md overflow-hidden shadow-xl">
         <DataTable
           columns={columns}
           data={filtered}
           keyExtractor={(c) => c.id}
-          emptyMessage="No enterprise partners match current filters."
+          emptyMessage="No companies match current filters."
+          className="border-0 rounded-none bg-transparent"
         />
       </div>
     </div>

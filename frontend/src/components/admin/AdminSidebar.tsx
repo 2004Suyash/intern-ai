@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboardIcon, UsersIcon, BuildingIcon, BriefcaseIcon,
+  LayoutDashboardIcon, BuildingIcon, BriefcaseIcon,
   ClipboardListIcon, BrainCircuitIcon, AwardIcon, SlidersIcon,
   TagIcon, MapPinIcon, BarChart3Icon, BellIcon, ScrollTextIcon,
   FileTextIcon, ShieldIcon, SettingsIcon, GraduationCapIcon,
   RefreshCwIcon, ArrowLeftRightIcon, ActivityIcon, QrCodeIcon,
-  StarIcon, TrendingUpIcon, ScaleIcon, FlaskConicalIcon, BotIcon,
+  StarIcon, TrendingUpIcon, ScaleIcon, FlaskConicalIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
@@ -86,12 +86,6 @@ export function AdminSidebar() {
 
   return (
     <aside className="flex h-full w-60 flex-col border-r border-sidebar-border bg-sidebar/95 backdrop-blur-xl transition-all">
-      <div className="px-5 py-3 border-b border-sidebar-border/40">
-        <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-sidebar-foreground/50">
-          Admin Governance Hub
-        </p>
-      </div>
-
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-4">
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
@@ -121,26 +115,6 @@ export function AdminSidebar() {
           </div>
         ))}
       </nav>
-
-      {/* AI Governance Copilot Widget */}
-      <div className="p-3 border-t border-sidebar-border/50">
-        <Link
-          href={ROUTES.admin.aiMatching}
-          className="group relative flex items-center gap-3 rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent p-3 shadow-[0_0_20px_var(--theme-glow)] transition-all hover:scale-[1.02] hover:border-primary/60"
-        >
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-[0_0_12px_var(--theme-glow)] group-hover:scale-105 transition-transform">
-            <BotIcon className="size-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold text-foreground group-hover:text-primary transition-colors truncate">
-              AI Governance Copilot
-            </p>
-            <p className="text-[10px] text-muted-foreground truncate">
-              Policy, quota & audit insights
-            </p>
-          </div>
-        </Link>
-      </div>
     </aside>
   );
 }
