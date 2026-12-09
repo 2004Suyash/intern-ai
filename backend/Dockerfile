@@ -6,7 +6,7 @@
 # Build: docker build -f backend/Dockerfile -t internai-backend .
 # ==============================================================================
 
-FROM node:22-alpine AS base
+FROM node:26-alpine AS base
 WORKDIR /app
 
 # ------------------------------------------------------------------------------
@@ -45,7 +45,7 @@ RUN npm ci --workspace=backend --include-workspace-root=false --omit=dev \
 # ------------------------------------------------------------------------------
 # Stage 4: Minimal non-root runtime image
 # ------------------------------------------------------------------------------
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 WORKDIR /app/backend
 
 ENV NODE_ENV=production
